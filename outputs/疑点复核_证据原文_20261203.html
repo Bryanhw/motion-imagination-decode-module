@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>疑点复核 · 证据原文与出处（2026-12-03）</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#161d24; --panel2:#1b242d; --line:#2a3742;
+    --text:#dbe6ef; --muted:#93a4b3; --cyan:#5fd0e6; --green:#5fd39a;
+    --amber:#f0b45a; --red:#ef7c7c; --violet:#c39bf0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:16px/1.75 "Microsoft YaHei","PingFang SC",system-ui,-apple-system,Segoe UI,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:36px 22px 80px}
+  header.top{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:26px}
+  h1{font-size:28px;line-height:1.35;margin:0 0 10px}
+  .sub{color:var(--muted);font-size:14.5px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;
+         font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .ok{background:rgba(95,211,154,.14);color:var(--green);border:1px solid rgba(95,211,154,.35)}
+  .warn{background:rgba(240,180,90,.14);color:var(--amber);border:1px solid rgba(240,180,90,.35)}
+  .bad{background:rgba(239,124,124,.14);color:var(--red);border:1px solid rgba(239,124,124,.35)}
+  .unk{background:rgba(195,155,240,.14);color:var(--violet);border:1px solid rgba(195,155,240,.35)}
+  h2{font-size:20px;margin:0 0 6px}
+  h3{font-size:14.5px;color:var(--cyan);margin:20px 0 8px;letter-spacing:.03em}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+               padding:20px 22px;margin:18px 0}
+  section.card.red{border-left:4px solid var(--red)}
+  section.card.amber{border-left:4px solid var(--amber)}
+  section.card.green{border-left:4px solid var(--green)}
+  section.card.violet{border-left:4px solid var(--violet)}
+  .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .verdict{color:var(--text);margin:8px 0 0}
+  .verdict b{color:var(--cyan)}
+  blockquote{margin:10px 0 0;padding:12px 16px;background:var(--panel2);
+             border-left:3px solid var(--line);border-radius:0 8px 8px 0}
+  blockquote p{margin:0 0 8px}
+  blockquote p:last-child{margin-bottom:0}
+  pre{margin:0;white-space:pre-wrap;word-break:break-word;
+      font:13.5px/1.65 "Cascadia Mono",Consolas,"Courier New",monospace;color:#cfe3f2}
+  cite{display:block;margin-top:8px;color:var(--muted);font-size:12.5px;font-style:normal}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+  th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:13px}
+  td code,p code,li code{background:#101820;border:1px solid var(--line);border-radius:5px;
+        padding:1px 5px;font:13px "Cascadia Mono",Consolas,monospace;color:#cfe3f2}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .note{color:var(--muted);font-size:14px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+  .toc a{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+         padding:5px 10px;font-size:13px}
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:13px}
+  .kbd{font:13px "Cascadia Mono",Consolas,monospace;color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>疑点复核 · 证据原文与出处</h1>
+  <div class="sub">
+    对象：T1 链路讲解稿 v3 / T4 数值与行业对比表 v2 / T3 OpenBMI 五受试证据 ·
+    复核日期：2026-12-03 · 复核方式：本地文件逐条比对 + 重跑 S02/S04 诊断 + 学术来源检索
+  </div>
+  <div class="legend">
+    <span class="badge ok">✅ 成立：原判断正确</span>
+    <span class="badge warn">⚠️ 部分成立：需改措辞或补证据</span>
+    <span class="badge bad">❌ 不成立：原表述错误</span>
+    <span class="badge unk">❓ 未核实：来源缺失或互相冲突</span>
+  </div>
+  <div class="toc">
+    <a href="#summary">总表</a><a href="#f1">F1 字段</a><a href="#f2">F2 OOD</a>
+    <a href="#f3">F3 LDA</a><a href="#f4">F4 0.3</a><a href="#f5">F5 同一数据</a>
+    <a href="#f6">F6 次高</a><a href="#f7">F7 3 秒</a><a href="#f8">F8 ITR 脚注</a>
+    <a href="#f9">F9 日志</a><a href="#f10">F10 S02</a><a href="#f11">F11 S04</a>
+    <a href="#f12">F12 非单变量</a><a href="#f13">F13 不可横比</a>
+    <a href="#f14">F14 许可</a><a href="#f15">F15 ITR 个位数</a>
+    <a href="#unverified">未核实</a><a href="#revision">修订</a><a href="#sign">签字建议</a>
+  </div>
+</header>
+
+<section id="summary">
+  <h2>总表：15 条疑点的复核结果</h2>
+  <table>
+    <tr><th>#</th><th>疑点</th><th>复核结果</th><th>一句话依据</th></tr>
+    <tr><td>F1</td><td>契约字段 9 还是 10</td><td><span class="badge bad">❌ 文档错</span></td><td><code>types.py</code> 实际 9 个字段；T1 复核记录写 10</td></tr>
+    <tr><td>F2</td><td>OOD 到底开没开</td><td><span class="badge warn">⚠️ 需区分</span></td><td>默认 <code>False</code>；<code>demo_game_ws.yaml</code> 为 <code>true</code></td></tr>
+    <tr><td>F3</td><td>在线/离线 LDA 是否同一配置</td><td><span class="badge ok">✅ 成立</span></td><td>在线默认 LDA；离线 <code>lsqr+shrinkage</code>；M3 README 明说“不等同在线”</td></tr>
+    <tr><td>F4</td><td>Kappa 0.3 是否“BCI 竞赛惯例达标线”</td><td><span class="badge bad">❌ 不成立</span></td><td>官方结果页：冠军 0.57、第 4 名 0.30；0.3 只是项目内部判据</td></tr>
+    <tr><td>F5</td><td>“同一数据 / 口径升级”</td><td><span class="badge bad">❌ 不成立</span></td><td>M4 用 20/类（40 trial）；M3 用 <code>0train</code> 全部约 100 trial</td></tr>
+    <tr><td>F6</td><td>“次高 S01/S03 ≈12.0”</td><td><span class="badge bad">❌ 数字错</span></td><td>M3 表：S09 = 13.12，才是第二高</td></tr>
+    <tr><td>F7</td><td>端到端 “≤3 s”</td><td><span class="badge warn">⚠️ 可推导未实测</span></td><td>A4 实测 2000.955 ms；A9 首决策 1.996 s；3 s 是稳定化上界</td></tr>
+    <tr><td>F8</td><td>pooled ITR 脚注缺失</td><td><span class="badge ok">✅ 成立</span></td><td>拍板记录要求 pooled 4.89/5.23 作脚注</td></tr>
+    <tr><td>F9</td><td>B1 原始日志不可追溯</td><td><span class="badge ok">✅ 成立</span></td><td>README 明写“原始日志（不入库，痕迹件）”；本机文件仍在</td></tr>
+    <tr><td>F10</td><td>S02 跨会话是否退化</td><td><span class="badge bad">❌ 原叙事要改</span></td><td>重跑：100 个 trial 全部预测为 right，Kappa 0 不是“均衡出错”</td></tr>
+    <tr><td>F11</td><td>S04 负 Kappa 是否标签反了</td><td><span class="badge warn">⚠️ 非整体反转</span></td><td>左侧 ERD 方向不符、右侧符合；会话内比跨会话更差，反常</td></tr>
+    <tr><td>F12</td><td>会话内 vs 跨会话是否单变量</td><td><span class="badge ok">✅ 成立</span></td><td>训练 20/类 vs 25/类；测试 100 trial vs 50 trial</td></tr>
+    <tr><td>F13</td><td>T3 0.232 与 T4 0.466 能否横比</td><td><span class="badge ok">✅ 不可横比</span></td><td>数据集、训练量、测试协议均不同</td></tr>
+    <tr><td>F14</td><td>OpenBMI 数据许可</td><td><span class="badge ok">✅ 已核实</span></td><td>数据集 CC0 1.0（DataCite DOI 元数据）；论文 CC BY 4.0；NEMAR 镜像另标 GPL-3.0</td></tr>
+    <tr><td>F15</td><td>ITR “个位数 bits/min”</td><td><span class="badge warn">⚠️ 措辞过强</span></td><td>文献确有 6.8/11.9；但自家 S08 19.9、S09 13.1，不是“个位数”</td></tr>
+  </table>
+  <p class="note">阅读方式：每条先给“结论”，再给“本地原文”，最后给“外部原文”。引用块内均为原文摘录，未改写；文件链接可点开查看完整上下文。</p>
+</section>
+
+<section class="card red" id="f1">
+  <div class="head"><span class="badge bad">❌ 不成立（文档错误）</span><h2>F1 · 契约字段：9 还是 10？</h2></div>
+  <p class="verdict"><b>结论：</b>实际是 <b>9 个字段</b>。T1 复核记录第 10 项写“10 字段契约”，T1 v3 写“九个字段”，三份材料互相矛盾，签字前必须统一。</p>
+  <h3>本地原文 1：实际字段</h3>
+  <blockquote><pre>    t_data: float
+    t_wall: float
+    label: str
+    label_id: int
+    confidence: float
+    probs: list = field(default_factory=list)
+    state: str = "running"
+    compute_ms: float = 0.0
+    window_seconds: float = 0.0</pre>
+  <cite><a href="../bci-decoder/bci_decoder/types.py">bci-decoder/bci_decoder/types.py · L46–L54</a>（共 9 行字段）</cite></blockquote>
+  <h3>本地原文 2：复核记录的写法</h3>
+  <blockquote><p>“| 10 | 输出固定字段 JSON（10 字段契约） | <code>types.py</code> <code>DecoderOutput.to_dict()</code> 恰为此 10 字段；<code>label_id==-1</code> 当且仅当 label==idle |”</p>
+  <cite><a href="../docs/T1_技术复核记录_20261124.md">docs/T1_技术复核记录_20261124.md · 第 22 行</a></cite></blockquote>
+  <p class="note">处理：把复核记录改成 9；不要在终签版里保留“10”。</p>
+</section>
+
+<section class="card amber" id="f2">
+  <div class="head"><span class="badge warn">⚠️ 部分成立（需区分配置）</span><h2>F2 · OOD 到底开没开？</h2></div>
+  <p class="verdict"><b>结论：</b>默认配置关闭，演示配置开启。讲稿说“兜底”在演示路径成立，但必须说清是“演示配置启用”，否则被问“默认不是关的吗”会打架。</p>
+  <h3>本地原文 1：默认关闭</h3>
+  <blockquote><pre>class OODConfig:
+    enabled: bool = False</pre>
+  <cite><a href="../bci-decoder/bci_decoder/config.py">bci-decoder/bci_decoder/config.py · L75–L78</a></cite></blockquote>
+  <h3>本地原文 2：演示配置开启</h3>
+  <blockquote><pre>ood:
+  enabled: true
+  method: mahalanobis
+  chi2_quantile: 0.99
+  score_scale: 1.0
+  strength_floor_enabled: true
+  model_path: "artifacts/ood.joblib"</pre>
+  <cite><a href="../bci-decoder/configs/demo_game_ws.yaml">bci-decoder/configs/demo_game_ws.yaml · L39–L46</a></cite></blockquote>
+  <h3>本地原文 3：讲稿的说法</h3>
+  <blockquote><p>“另外还有一层兜底：遇到完全陌生的数据分布，用 <b>OOD 检测</b>把它挡掉，也归到 idle。”</p>
+  <cite><a href="../docs/最终汇报_链路讲解稿_v3_成稿_20261203.md">docs/最终汇报_链路讲解稿_v3_成稿_20261203.md · 第 108 行</a></cite></blockquote>
+  <p class="note">补充事实：<code>bci-decoder/artifacts/ood.joblib</code> 本机存在（636 B，2026-10-21），但 <code>artifacts/</code> 不入库；换机器或清理目录后 OOD 会静默降级。录屏/现场前要确认该文件在位。</p>
+</section>
+
+<section class="card green" id="f3">
+  <div class="head"><span class="badge ok">✅ 成立</span><h2>F3 · 在线与离线不是同一个 LDA 配置</h2></div>
+  <p class="verdict"><b>结论：</b>离线 0.466/0.481 是评测口径，不能直接说成“在线跑出来的性能”。M3 证据 README 自己也写了“不等同于游戏在线的稳定化逻辑”。</p>
+  <h3>本地原文 1：在线分类器</h3>
+  <blockquote><pre>("scaler", StandardScaler()),
+("lda", LinearDiscriminantAnalysis()),</pre>
+  <cite><a href="../bci-decoder/bci_decoder/pipeline/classifier.py">bci-decoder/bci_decoder/pipeline/classifier.py · L38–L39</a></cite></blockquote>
+  <h3>本地原文 2：离线评测</h3>
+  <blockquote><pre>CSP(n_components=4, log=True, reg=None), LDA(solver="lsqr", shrinkage="auto")</pre>
+  <cite><a href="../bci-decoder/scripts/m3/itr_report.py">bci-decoder/scripts/m3/itr_report.py · L59</a>（L68 的 Riemann 分支同）</cite></blockquote>
+  <h3>本地原文 3：证据 README 的免责声明</h3>
+  <blockquote><p>“本文件的 Kappa/ITR 是 <b>trial 内 3 窗多数投票</b> 的评测口径，<b>不等同于</b>游戏在线的稳定化逻辑（在线为：EMA 平滑 + 连续 3 次完全一致 + 置信度 0.6 门限）。”</p>
+  <cite><a href="../docs/evidence/M3_20261105_itr/README.md">docs/evidence/M3_20261105_itr/README.md · 第 63 行</a></cite></blockquote>
+  <p class="note">口播建议：说“离线评测口径”；被追问在线时答“同一 CSP+LDA 家族，求解器配置略有差异，工程上以延迟与稳定性验收”。</p>
+</section>
+
+<section class="card red" id="f4">
+  <div class="head"><span class="badge bad">❌ 不成立（无依据）</span><h2>F4 · Kappa 0.3 是“BCI 竞赛惯例达标线”吗？</h2></div>
+  <p class="verdict"><b>结论：</b>不是。仓库里 0.3 的唯一出处是 M3 组长拍板的<b>项目内部判据</b>；BCI Competition IV 2a 官方结果页显示冠军 Kappa = 0.57，0.30 只排第 4，0.29 排第 5。把 0.3 说成“竞赛惯例”会被一查就破。</p>
+  <h3>本地原文 1：0.3 的真实出处</h3>
+  <blockquote><p>“| ② | 判据 Kappa &gt; 0.3 的对象 | <b>可行</b>：按「平均达标」表述（9 人中 7 人；S05 ≈ +0.06、S02 ≈ +0.14 归因个体差异） |”</p>
+  <cite><a href="../docs/M3_口径拍板记录_组长_20261105.md">docs/M3_口径拍板记录_组长_20261105.md · 第 11 行</a></cite></blockquote>
+  <h3>本地原文 2：T4 的写法</h3>
+  <blockquote><p>“| 1 | 解码质量（窗口级，个人校准后） | <b>Kappa ≈ 0.36</b>（9 人均值） | BCI 竞赛惯例达标线 <b>0.3</b> | ✅ 达标；⚠️ 保守口径（窗口级比 trial 级严） |”</p>
+  <p>“- <b>不报裸准确率</b>的原因：二分类瞎猜也有 50%，Kappa 扣掉机会水平。0.3 是竞赛惯例的“有意义判据”，不是“准确率 30%”。”</p>
+  <cite><a href="../docs/最终汇报_数值与行业对比表_v2_20261124.md">docs/T4 v2 · 第 14、60 行</a></cite></blockquote>
+  <h3>外部原文：BCI Competition IV 数据 2a 官方结果页</h3>
+  <blockquote>
+    <p>“The performance measure is kappa value.”</p>
+    <p>“-&gt; Note: The expected kappa value, if classification is made by chance, is 0. &lt;-”</p>
+    <pre>1. Kai Keng Ang     0.57
+2. Liu Guangquan    0.52
+3. Wei Song         0.31
+4. Damien Coyle     0.30
+5. Jin Wu           0.29</pre>
+    <cite><a href="https://www.bbci.de/competition/iv/results/" target="_blank" rel="noopener">BCI Competition IV · Final Results · Data Set 2a</a>（官方页面，2026-12-03 读取）</cite>
+  </blockquote>
+  <h3>外部原文：Kappa 分级的通用参考</h3>
+  <blockquote><p>“0.21–0.40 | Fair”<br>“Source: Landis JR, Koch GG: The measurement of observer agreement for categorical data. Biometrics 1977, 33:159–175.”</p>
+  <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2738652/table/T1/" target="_blank" rel="noopener">PMC2738652 · Table 1</a>；另见 <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK92295/table/methods.t2/?report=objectonly" target="_blank" rel="noopener">NCBI Bookshelf · Table 2</a></cite></blockquote>
+  <p class="note">补充：另有文献把“BCI competency”的阈值写作 Kappa 0.4（“The threshold for BCI competency corresponds to a kappa score of 0.4.”，<a href="https://ucalgary.scholaris.ca/server/api/core/bitstreams/845cf1a0-ac49-4ada-b3cf-9154d641e79a/content" target="_blank" rel="noopener">UC Calgary 学位论文</a>）。无论用 0.3 还是 0.4，都不是“竞赛惯例”。</p>
+  <p class="note">改法：把“BCI 竞赛惯例达标线 0.3”改成“<b>项目内部判据 Kappa &gt; 0.3（M3 拍板）</b>”；若要引行业，另引 Landis &amp; Koch 的“fair 0.21–0.40”，并注明是通用 Kappa 参考，不是 BCI 竞赛线。</p>
+</section>
+
+<section class="card red" id="f5">
+  <div class="head"><span class="badge bad">❌ 不成立</span><h2>F5 · “同一数据 / 口径升级”成立吗？</h2></div>
+  <p class="verdict"><b>结论：</b>不成立。0.364 用 20/类（约 40 trial）校准；0.466/0.481 用 <code>0train</code> 全部 trial（约 100）。训练量和聚合单位同时变了，不能叫“同一数据、口径升级”。</p>
+  <h3>本地原文 1：M4 的 20/类</h3>
+  <blockquote><p>“- 校准梯度：N = 10 / 20 / 30（每类 trial 数，约 2 / 4 / 6 分钟）；”</p>
+  <p>“| **均值** | **+0.191** | **+0.269** | **+0.364** | **+0.353** |”</p>
+  <cite><a href="../docs/evidence/M4_calibration_20261117/README.md">M4 README · L9、L46</a>；<a href="../bci-decoder/scripts/m4_calibration.py">m4_calibration.py · L36</a>（<code>N_STEP = [10, 20, 30]</code>）</cite></blockquote>
+  <h3>本地原文 2：M3 用全部 0train</h3>
+  <blockquote><pre>idx = sess == "0train"
+Xtr = ep.get_data()[idx]
+ytr = np.asarray(y_te)[idx]
+idx_te = sess == "1test"</pre>
+  <cite><a href="../bci-decoder/scripts/m3/itr_report.py">bci-decoder/scripts/m3/itr_report.py · L117–L121</a>（没有 20/类 截断）</cite></blockquote>
+  <h3>本地原文 3：T4 的写法</h3>
+  <blockquote><p>“| 2 | 解码质量（trial 级，同一数据） | 0.466 / 0.481（CSP/Riemann） | 同一 0.3 线 | ✅ 显著超线；口径升级后更亮眼 |”</p>
+  <p>“3. **Trial 级口径更亮眼**：对同一数据用每 trial 内 3 窗投票，CSP 0.466 / Riemann 0.481，显著超过 0.3 达标线。”</p>
+  <cite><a href="../docs/最终汇报_数值与行业对比表_v2_20261124.md">docs/T4 v2 · 第 15、30 行</a></cite></blockquote>
+  <p class="note">改法：改成“<b>全量训练 + trial 级 3 窗投票</b>为 0.466/0.481；与 20/类校准的窗口级 0.364 不可直接相减”。</p>
+</section>
+
+<section class="card red" id="f6">
+  <div class="head"><span class="badge bad">❌ 数字错误</span><h2>F6 · “次高 S01/S03 ≈12.0”漏了 S09</h2></div>
+  <p class="verdict"><b>结论：</b>CSP 的 ITR 排序是 S08 19.88 &gt; <b>S09 13.12</b> &gt; S01/S03 12.02。第二高是 S09，不是 S01/S03。</p>
+  <h3>本地原文：M3 逐受试 ITR 表</h3>
+  <blockquote><pre>| S01 | 0.854 | +0.708 | 12.02 |
+| S03 | 0.854 | +0.708 | 12.02 |
+| S08 | 0.938 | +0.875 | 19.88 |
+| S09 | 0.868 | +0.736 | 13.12 |</pre>
+  <cite><a href="../docs/evidence/M3_20261105_itr/README.md">M3 ITR README · L33–L41</a></cite></blockquote>
+  <h3>本地原文：T4 的写法</h3>
+  <blockquote><p>“| 7 | 信息传输率 ITR（trial 级） | 平均 7.22 / 6.84 bits/min（单受试最高 <b>S08 ≈19.9 / 20.7</b>，CSP/Riemann；次高 S01/S03 ≈12.0） | 同类 MI 系统常见个位数 bits/min 量级 | … |”</p>
+  <cite><a href="../docs/最终汇报_数值与行业对比表_v2_20261124.md">docs/T4 v2 · 第 20 行</a></cite></blockquote>
+  <p class="note">改法：改为“次高 <b>S09 ≈13.1</b>；S01/S03 ≈12.0”。</p>
+</section>
+
+<section class="card amber" id="f7">
+  <div class="head"><span class="badge warn">⚠️ 可推导，但未直接实测</span><h2>F7 · 端到端 “≤3 s” 的依据</h2></div>
+  <p class="verdict"><b>结论：</b>实测到的是“首决策 ≈2.0 s”；3.0 s 可以按“2.0 s 首窗 + 等第 3 次一致（2×0.5 s）”推出来，但仓库里没有一条“稳定输出 3.0 s”的直接计时。表里应写明“上界推导”，不要写成实测。</p>
+  <h3>本地原文 1：A4 基准</h3>
+  <blockquote><p>“- 滑窗 2.0 s、步长 0.5 s；est_e2e_p95 = 2000..2001 ms（对应 0.5s 步长，无异常堆积）。”</p>
+  <cite><a href="../docs/evidence/W9_1027/01_延迟/A4_benchmark_20261021_dfd9dfc.txt">A4_benchmark_20261021_dfd9dfc.txt · L15</a></cite></blockquote>
+  <h3>本地原文 2：三次基准</h3>
+  <blockquote><p>“三次在同机同配置下取 <b>p95 中位数 = 1.339 ms</b>；window_seconds=2 → est_e2e_p95≈2001–2002 ms（契约节奏 0.5s/块不受影响）。”</p>
+  <cite><a href="../docs/evidence/W9_1027/00_测试报告/benchmark_demo_online_600_三次_阎浩文.md">benchmark_demo_online_600_三次_阎浩文.md · L40</a></cite></blockquote>
+  <h3>本地原文 3：A9 启动计时</h3>
+  <blockquote><p>“冷启动（进程起 + 配置加载 + 模型加载）→ 首条决策墙钟 ≈ 2.0s（首窗 2.0s + 启动 &lt;0.1s 量级）。”</p>
+  <p>“2026-10-23 演示机复测（阎浩文开发机实录，命令同 2026-10-21）：首决策墙钟 = 1.996 s；”</p>
+  <cite><a href="../docs/evidence/W9_1027/01_延迟/A9_启动计时_20261021.txt">A9_启动计时_20261021.txt · L13–L16</a></cite></blockquote>
+  <h3>外部原文：3 秒并不是“交互类应用常见容忍区间”</h3>
+  <blockquote><p>“the implementation of motion control occurs within 5 seconds, or within 4 seconds, or within 3 seconds, or within 2 seconds, or within 1 second, or within 0.9 seconds…”</p>
+  <cite><a href="https://patents.google.com/patent/JP2024133457A/en" target="_blank" rel="noopener">Google Patents JP2024133457A · [0074]</a>（只是专利可选实施例，不是学术标准）</cite></blockquote>
+  <p class="note">改法：“实测首决策 ≈2.0 s；<b>连续 3 次一致后的上界 ≈3.0 s（推导，未单独计时）</b>”。不要写“行业常见容忍区间”。</p>
+</section>
+
+<section class="card green" id="f8">
+  <div class="head"><span class="badge ok">✅ 成立</span><h2>F8 · pooled ITR 脚注缺失</h2></div>
+  <p class="verdict"><b>结论：</b>拍板记录要求主报逐受试平均，pooled 作脚注；T4 表里没有这个脚注。</p>
+  <h3>本地原文 1：拍板</h3>
+  <blockquote><p>“| ④ | ITR@2.0s 口径 | <b>可行</b>：主报逐受试平均（csp 7.22 / riemann 6.84 bits/min），pooled（4.89/5.23）作脚注 |”</p>
+  <cite><a href="../docs/M3_口径拍板记录_组长_20261105.md">M3 拍板记录 · L13</a></cite></blockquote>
+  <h3>本地原文 2：证据里的 pooled 值</h3>
+  <blockquote><p>“逐受试平均：<b>Kappa 0.466</b>，<b>ITR@2.0s 7.22 bits/min</b>；pooled acc 0.733，pooled ITR 4.89。”</p>
+  <p>“逐受试平均：<b>Kappa 0.481</b>，<b>ITR@2.0s 6.84 bits/min</b>；pooled acc 0.741，pooled ITR 5.23。”</p>
+  <cite><a href="../docs/evidence/M3_20261105_itr/README.md">M3 ITR README · L43、L59</a></cite></blockquote>
+</section>
+
+<section class="card green" id="f9">
+  <div class="head"><span class="badge ok">✅ 成立（但本机文件仍在）</span><h2>F9 · B1 原始日志未入库</h2></div>
+  <p class="verdict"><b>结论：</b>README 自己标明“原始日志（不入库，痕迹件）”。本机该文件仍在（372,403 B），但换机器/清理 <code>artifacts/</code> 后就只剩结论。</p>
+  <h3>本地原文</h3>
+  <blockquote><p>“- 原始日志（不入库，痕迹件）：<code>bci-decoder/artifacts/soak/B1_replay30min/B1_replay_20261124_090409.log</code>（4185 行）。”</p>
+  <cite><a href="../docs/evidence/M4_B1_stability_20261124/README.md">B1 README · L19</a></cite></blockquote>
+  <p class="note">本机核实：该文件存在，大小 372,403 B，修改时间 2026-11-24 09:41:44。建议签字前确认它仍在，或把统计脚本/摘要入库。</p>
+</section>
+
+<section class="card red" id="f10">
+  <div class="head"><span class="badge bad">❌ 原叙事要改</span><h2>F10 · S02 跨会话：不是“均衡出错”，是“全预测右”</h2></div>
+  <p class="verdict"><b>结论：</b>重跑确认模型在 session2 上把 <b>300/300 个窗口、100/100 个 trial 全部预测为 right</b>。准确率 0.5、Kappa 0 是“单一类别退化”，不是“左右各错一半”的漂移。原稿把它当“漂移铁证”讲，方向对，但机制说错了。</p>
+  <h3>本地原文：重跑输出</h3>
+  <blockquote><pre>--- S02 cross-session ---
+  window pred counts (0=left,1=right): [0, 300]
+  trial  pred counts (0=left,1=right): [0, 100]
+  trial  true counts: [50, 50]
+  trial  confusion [true x pred]:
+ [[ 0 50]
+ [ 0 50]]</pre>
+  <cite><a href="复核_S02_S04_原始输出_20261203.txt">outputs/复核_S02_S04_原始输出_20261203.txt</a>（由 <code>t3_openbmi_baseline.py</code> 的同一管线重跑）</cite></blockquote>
+  <h3>本地原文：同一受试的 session1 ERD 方向</h3>
+  <blockquote><pre>left(0):  C3 logpow=-25.080  C4 logpow=-25.121  C4-C3=-0.041
+right(1): C3 logpow=-25.110  C4 logpow=-25.043  C4-C3=+0.067
+expected: left hand -&gt; C4 lower than C3 (C4-C3 &lt; 0); right hand -&gt; C4-C3 &gt; 0</pre>
+  <cite>同上日志 · S02 ERD check（方向符合生理预期，说明 session1 有信号）</cite></blockquote>
+  <p class="note">正确讲法：“S02 在 session1 内可分（+0.480），换到 session2 后分类器<b>崩溃为单一类别</b>（100/100 全 right），说明跨会话分布偏移把决策边界打穿了；这正是每次使用前必须校准的理由。”不要说“左右均衡地错”。</p>
+</section>
+
+<section class="card amber" id="f11">
+  <div class="head"><span class="badge warn">⚠️ 非整体标签反转，但“无信号”也过强</span><h2>F11 · S04 负 Kappa：到底是不是标签反了？</h2></div>
+  <p class="verdict"><b>结论：</b>不是整体反转。左侧 ERD 方向不符（C4−C3 = +0.045，期望为负），右侧符合（+0.048，期望为正）；跨会话 Kappa +0.20，会话内 −0.28，<b>会话内反而更差</b>。更准确的说法是“本管线下未检出稳定侧化”，而不是“该受试完全无信号”。</p>
+  <h3>本地原文：重跑混淆矩阵</h3>
+  <blockquote><pre>--- S04 cross-session ---
+  window pred counts: [145, 155]
+  trial  pred counts: [48, 52]
+  trial  true counts: [50, 50]
+  trial  confusion [true x pred]:
+ [[29 21]
+ [19 31]]
+
+--- S04 within-session ---
+  window pred counts: [69, 81]
+  trial  pred counts: [23, 27]
+  trial  confusion [true x pred]:
+ [[ 8 17]
+ [15 10]]</pre>
+  <cite><a href="复核_S02_S04_原始输出_20261203.txt">outputs/复核_S02_S04_原始输出_20261203.txt</a></cite></blockquote>
+  <h3>本地原文：ERD 方向</h3>
+  <blockquote><pre>left(0):  C3 logpow=-25.600  C4 logpow=-25.556  C4-C3=+0.045
+right(1): C3 logpow=-25.457  C4 logpow=-25.409  C4-C3=+0.048
+expected: left hand -&gt; C4 lower than C3 (C4-C3 &lt; 0); right hand -&gt; C4-C3 &gt; 0</pre>
+  <cite>同上日志 · S04 ERD check</cite></blockquote>
+  <p class="note">风险：会话内（后 25/类）比跨会话更差，可能是 25/25 切分对时间/疲劳敏感，也可能是小样本噪声。汇报时讲“未检出稳定侧化、试玩门兜底”即可，不要断言“生理上完全无信号”。</p>
+</section>
+
+<section class="card green" id="f12">
+  <div class="head"><span class="badge ok">✅ 成立</span><h2>F12 · “会话内 vs 跨会话”不是单变量对比</h2></div>
+  <p class="verdict"><b>结论：</b>跨会话用 20/类训练、session2 全部 100 trial 测试；会话内用 25/类训练、同 session1 后 25/类（50 trial）测试。训练量、测试集、会话三个因素同时变了。</p>
+  <h3>本地原文 1：跨会话</h3>
+  <blockquote><pre>N_PER_CLASS = 20</pre>
+  <cite><a href="../bci-decoder/scripts/t3/t3_openbmi_baseline.py">t3_openbmi_baseline.py · L42</a></cite></blockquote>
+  <h3>本地原文 2：会话内</h3>
+  <blockquote><pre>HALF = 25  # per class within session1 (50/class total)
+...
+tr.append(idx[:HALF])
+te.append(idx[HALF:2 * HALF])</pre>
+  <cite><a href="../bci-decoder/scripts/t3/t3_within_session_diag.py">t3_within_session_diag.py · L23、L49–L50</a></cite></blockquote>
+  <p class="note">讲法：只讲“同会话内可分、跨会话不可分”的<b>现象</b>；不要把它说成“仅由会话漂移导致的单因果结论”。</p>
+</section>
+
+<section class="card green" id="f13">
+  <div class="head"><span class="badge ok">✅ 不可横比</span><h2>F13 · T3 的 0.232 与 T4 的 0.466 不能放一起比</h2></div>
+  <p class="verdict"><b>结论：</b>数据集、训练量、测试协议都不同：T3 = OpenBMI 5 人、20/类、跨会话；T4 = BCI IV 2a 9 人、全量 <code>0train</code>、trial 级投票。老师若问“为什么差一倍”，要先讲这三处不同。</p>
+  <h3>本地原文：T3 口径</h3>
+  <blockquote><p>“训练用量 | session1 每类前 20 个（共 40 trial）”<br>“测试用量 | session2 全部 100 trial”<br>“均值 | <b>+0.232</b> | <b>+0.244</b>”</p>
+  <cite><a href="../docs/evidence/T3_openbmi_20261203/README.md">T3 evidence README · 第 12–13、40 行附近</a></cite></blockquote>
+  <h3>本地原文：T4 口径</h3>
+  <blockquote><p>“严格跨天 0train→1test，trial 级 3 窗投票 | <b>0.466</b> | <b>0.481</b> | &gt;0.3 ✅”</p>
+  <cite><a href="../docs/M3_口径拍板记录_组长_20261105.md">M3 拍板记录 · L22</a></cite></blockquote>
+</section>
+
+<section class="card violet" id="f14">
+  <div class="head"><span class="badge ok">✅ 已核实（数据集 CC0 1.0）</span><h2>F14 · OpenBMI 的数据许可到底是什么？</h2></div>
+  <p class="verdict"><b>结论：</b>数据集许可按 DOI 注册元数据 = <b>CC0 1.0</b>；论文 = <b>CC BY 4.0</b>。MOABB 的 CC0-1.0 与数据集元数据一致；NEMAR 的 GPL-3.0 是该镜像页面条款，若从 NEMAR 镜像下载则按其页面执行。</p>
+  <h3>外部原文 1：DataCite DOI 元数据（GigaDB 注册机构）</h3>
+  <blockquote><pre>"rightsIdentifier": "cc0-1.0",
+"rights": "Creative Commons Zero v1.0 Universal",
+"rightsUri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"</pre>
+  <cite><a href="https://api.datacite.org/dois/10.5524/100542" target="_blank" rel="noopener">DataCite REST API · 10.5524/100542</a></cite></blockquote>
+  <h3>外部原文 2：MOABB 代码元数据</h3>
+  <blockquote><pre>license="CC0-1.0",</pre>
+  <cite><a href="https://raw.githubusercontent.com/NeuroTechX/moabb/develop/moabb/datasets/Lee2019.py" target="_blank" rel="noopener">MOABB · Lee2019.py</a></cite></blockquote>
+  <h3>外部原文 3：NEMAR 页面（镜像条款）</h3>
+  <blockquote><p>“License: GPL-3.0”</p>
+  <cite><a href="https://nemar.org/dataset/nm000338?v=v1.0.1" target="_blank" rel="noopener">NEMAR · nm000338</a></cite></blockquote>
+  <h3>外部原文 4：论文许可（不是数据集许可）</h3>
+  <blockquote><p>“This is an Open Access article distributed under the terms of the Creative Commons Attribution License (http://creativecommons.org/licenses/by/4.0/), which permits unrestricted reuse, distribution, and reproduction in any medium, provided the original work is properly cited.”</p>
+  <cite><a href="https://api.crossref.org/works/10.1093/gigascience/giz002" target="_blank" rel="noopener">Crossref · 10.1093/gigascience/giz002</a>（license URL: CC BY 4.0）</cite></blockquote>
+  <h3>正式引用（无争议）</h3>
+  <blockquote><p>“Lee, M.-H., Kwon, O.-Y., Kim, Y.-J., Kim, H.-K., Lee, Y.-E., Williamson, J., Fazli, S., &amp; Lee, S.-W. (2019). EEG dataset and OpenBMI toolbox for three BCI paradigms: an investigation into BCI illiteracy. GigaScience, 8(5). https://doi.org/10.1093/gigascience/giz002”</p>
+  <cite><a href="https://gigadb.org/dataset/100542" target="_blank" rel="noopener">GigaDB · DOI 10.5524/100542</a>；<a href="https://doi.org/10.1093/gigascience/giz002" target="_blank" rel="noopener">论文 DOI</a></cite></blockquote>
+  <p class="note">签字页与 T3 README 已按“数据集 CC0 1.0、论文 CC BY 4.0”写，不再标“待核实”。GigaDB 前端页面由 JS 渲染，直接抓取看不到 License 字段；以 DOI 注册元数据为准。</p>
+</section>
+
+<section class="card amber" id="f15">
+  <div class="head"><span class="badge warn">⚠️ 措辞过强 / 自相矛盾</span><h2>F15 · “同类 MI 系统常见个位数 bits/min”</h2></div>
+  <p class="verdict"><b>结论：</b>“个位数”有文献支撑（6.8、11.9 bits/min），但<b>自家数据就有 S08 19.9、S09 13.1</b>；同一张表里既写“个位数”又展示两位数，会显得自相矛盾。</p>
+  <h3>本地原文：自家 ITR</h3>
+  <blockquote><pre>| S08 | 0.938 | +0.875 | 19.88 |
+| S09 | 0.868 | +0.736 | 13.12 |</pre>
+  <cite><a href="../docs/evidence/M3_20261105_itr/README.md">M3 ITR README · L40–L41</a></cite></blockquote>
+  <h3>外部原文：MI-BCI 的 ITR 量级</h3>
+  <blockquote><p>“While motor imagery BCIs and their hybrid forms have achieved considerable progress [24, 25, 26], ITRs are comparatively low (approximately 6.8 bits/min in [25] and 11.9 bits/min in [26] using Eq 1).”</p>
+  <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5451069/" target="_blank" rel="noopener">PMC5451069 · PLoS ONE</a></cite></blockquote>
+  <p class="note">改法：改成“文献示例 6.8 / 11.9 bits/min；本组均值 7.22/6.84 与示例同量级，S08 19.9 属高位”，不要写“常见个位数”这种绝对量级判断，也不要把两个示例写成统一区间。</p>
+</section>
+
+<section class="card violet" id="unverified">
+  <h2>未能核实 / 找不到的项</h2>
+  <table>
+    <tr><th>项</th><th>检索/核实动作</th><th>结果</th></tr>
+    <tr><td>“Kappa 0.3 = BCI 竞赛惯例”</td><td>检索 BCI Competition IV 官方结果页、Kappa 分级文献</td><td><b>没有任何来源支持</b>；官方结果反证：冠军 0.57、0.30 排第 4</td></tr>
+    <tr><td>“3 s = 交互类应用常见容忍区间”</td><td>检索 BCI latency / tolerance</td><td><b>未找到学术标准</b>；只找到专利把 3 s 列为可选实施例，不能称“常见”</td></tr>
+    <tr><td>ITR “个位数”统一区间</td><td>检索 MI-BCI ITR 综述/论文</td><td>找到 6.8、11.9 bits/min 的报道，但<b>没有统一标准</b>；自家 S08 19.9 已超“个位数”</td></tr>
+    <tr><td>B1 原始日志是否还在</td><td>检查本机 <code>artifacts/soak/B1_replay30min/</code></td><td><b>本机存在</b>（372,403 B）；但未入库，换机器即失效</td></tr>
+  </table>
+  <p class="note">已补核：OpenBMI 数据集许可 = CC0 1.0（DataCite DOI 元数据）；论文 = CC BY 4.0。详见 <a href="#f14">F14</a>。</p>
+</section>
+
+<section class="card" id="revision">
+  <h2>对上一版审校意见的修订</h2>
+  <table>
+    <tr><th>条目</th><th>上一版说法</th><th>复核后</th></tr>
+    <tr><td>S02 跨会话</td><td>“可能是全预测同一类，需排查”</td><td><b>确认</b>：100/100 全 right；叙事改为“崩溃为单一类别”</td></tr>
+    <tr><td>S04 负 Kappa</td><td>“可能标签反了，建议 ERD 检查”</td><td><b>非整体反转</b>：右侧方向对、左侧不对；会话内反而更差，讲“未检出稳定侧化”</td></tr>
+    <tr><td>端到端 3 s</td><td>“无直接实测，建议改口径”</td><td><b>可推导</b>：2.0 s + 2×0.5 s = 3.0 s；但仍无直接计时，需标“上界推导”</td></tr>
+    <tr><td>OpenBMI 许可</td><td>“缺失，需补”</td><td><b>不是缺失，已核实</b>：数据集 CC0 1.0（DataCite DOI 元数据）；论文 CC BY 4.0（Crossref）；NEMAR 镜像另标 GPL-3.0</td></tr>
+    <tr><td>ITR “个位数”</td><td>“未找到来源”</td><td><b>找到量级依据</b>（6.8/11.9），但与自家 S08 19.9 冲突；改为“文献示例 6.8/11.9，S08 属高位”</td></tr>
+  </table>
+</section>
+
+<section class="card" id="sign">
+  <h2>签字建议（按顺序）</h2>
+  <ol>
+    <li><b>先改 5 处硬伤</b>：T1 复核记录“10 字段”→9；T4/PPT“竞赛惯例 0.3”→项目内部判据；T4/PPT“次高 S01/S03”→S09；T4“同一数据”→全量训练+trial 投票；T4/PPT“≤3 s”→标“上界推导”。</li>
+    <li><b>再统一 2 处口径</b>：OOD 写“演示启用、默认关闭”；T3 的 S02 改“单一类别退化”，S04 改“未检出稳定侧化”。</li>
+    <li><b>补脚注与许可说明</b>：pooled ITR 4.89/5.23；T3 数据集 CC0 1.0（DataCite）、论文 CC BY 4.0（Crossref）。</li>
+    <li><b>最后终签</b>：阎浩文逐项打勾，蓝喜阳审对外口径；签完数字冻结。</li>
+  </ol>
+  <p class="note">本页只新增证据文件，未改动 T1/T4/T3/PPT 原文。</p>
+</section>
+
+<section class="card">
+  <h2>来源清单</h2>
+  <div class="grid">
+    <div>
+      <h3>仓库内（可点开）</h3>
+      <ul>
+        <li><a href="../docs/T1_技术复核记录_20261124.md">T1 技术复核记录</a></li>
+        <li><a href="../docs/最终汇报_链路讲解稿_v3_成稿_20261203.md">T1 链路稿 v3</a></li>
+        <li><a href="../docs/最终汇报_数值与行业对比表_v2_20261124.md">T4 对比表 v2</a></li>
+        <li><a href="../docs/M3_口径拍板记录_组长_20261105.md">M3 口径拍板记录</a></li>
+        <li><a href="../docs/evidence/M3_20261105_itr/README.md">M3 ITR 证据</a></li>
+        <li><a href="../docs/evidence/M4_calibration_20261117/README.md">M4 校准证据</a></li>
+        <li><a href="../docs/evidence/M4_B1_stability_20261124/README.md">B1 稳定性证据</a></li>
+        <li><a href="../docs/evidence/W9_1027/01_延迟/A4_benchmark_20261021_dfd9dfc.txt">A4 延迟基准</a></li>
+        <li><a href="../docs/evidence/W9_1027/01_延迟/A9_启动计时_20261021.txt">A9 启动计时</a></li>
+        <li><a href="../docs/evidence/T3_openbmi_20261203/README.md">T3 五受试证据</a></li>
+        <li><a href="复核_S02_S04_原始输出_20261203.txt">S02/S04 重跑原始输出</a></li>
+        <li><a href="复核_S02_S04_脚本_20261203.py">S02/S04 复核脚本（可复跑）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>外部（需联网）</h3>
+      <ul>
+        <li><a href="https://www.bbci.de/competition/iv/results/" target="_blank" rel="noopener">BCI Competition IV 官方结果</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2738652/table/T1/" target="_blank" rel="noopener">Landis &amp; Koch Kappa 分级表</a></li>
+        <li><a href="https://www.frontiersin.org/articles/10.3389/fnins.2012.00055/full" target="_blank" rel="noopener">Tangermann et al. 2012 · Review of BCI Competition IV</a></li>
+        <li><a href="https://gigadb.org/dataset/100542" target="_blank" rel="noopener">GigaDB · OpenBMI 100542</a></li>
+        <li><a href="https://doi.org/10.1093/gigascience/giz002" target="_blank" rel="noopener">Lee et al. 2019 · GigaScience</a></li>
+        <li><a href="https://raw.githubusercontent.com/NeuroTechX/moabb/develop/moabb/datasets/Lee2019.py" target="_blank" rel="noopener">MOABB · Lee2019 元数据</a></li>
+        <li><a href="https://nemar.org/dataset/nm000338?v=v1.0.1" target="_blank" rel="noopener">NEMAR · nm000338</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5451069/" target="_blank" rel="noopener">PMC5451069 · MI-BCI ITR 量级</a></li>
+        <li><a href="https://patents.google.com/patent/JP2024133457A/en" target="_blank" rel="noopener">JP2024133457A · 3 s 仅为可选实施例</a></li>
+        <li><a href="https://ucalgary.scholaris.ca/server/api/core/bitstreams/845cf1a0-ac49-4ada-b3cf-9154d641e79a/content" target="_blank" rel="noopener">UC Calgary 学位论文 · BCI competency Kappa 0.4</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  复核：DeepWorks · 2026-12-03 · 引用块为原文摘录，未改写；本地文件相对路径以 <code>outputs/</code> 为基准。
+  本页不是终签，终签仍须阎浩文逐项确认、蓝喜阳审核对外口径。
+</footer>
+
+</div>
+</body>
+</html>

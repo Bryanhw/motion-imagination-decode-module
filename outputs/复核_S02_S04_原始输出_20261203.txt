@@ -1,0 +1,36 @@
+﻿--- S02 cross-session ---
+  window pred counts (0=left,1=right): [0, 300]
+  trial  pred counts (0=left,1=right): [0, 100]
+  trial  true counts: [50, 50]
+  trial  confusion [true x pred]:
+ [[ 0 50]
+ [ 0 50]]
+--- S02 within-session ---
+  window pred counts: [74, 76]
+  trial  pred counts: [26, 24]
+  trial  true counts: [25, 25]
+  trial  confusion [true x pred]:
+ [[19  6]
+ [ 7 18]]
+--- S02 ERD check (session1) ---
+  left(0): C3 logpow=-25.080  C4 logpow=-25.121  C4-C3=-0.041
+  right(1): C3 logpow=-25.110  C4 logpow=-25.043  C4-C3=+0.067
+  expected: left hand -> C4 lower than C3 (C4-C3 < 0); right hand -> C4-C3 > 0
+--- S04 cross-session ---
+  window pred counts (0=left,1=right): [145, 155]
+  trial  pred counts (0=left,1=right): [48, 52]
+  trial  true counts: [50, 50]
+  trial  confusion [true x pred]:
+ [[29 21]
+ [19 31]]
+--- S04 within-session ---
+  window pred counts: [69, 81]
+  trial  pred counts: [23, 27]
+  trial  true counts: [25, 25]
+  trial  confusion [true x pred]:
+ [[ 8 17]
+ [15 10]]
+--- S04 ERD check (session1) ---
+  left(0): C3 logpow=-25.600  C4 logpow=-25.556  C4-C3=+0.045
+  right(1): C3 logpow=-25.457  C4 logpow=-25.409  C4-C3=+0.048
+  expected: left hand -> C4 lower than C3 (C4-C3 < 0); right hand -> C4-C3 > 0

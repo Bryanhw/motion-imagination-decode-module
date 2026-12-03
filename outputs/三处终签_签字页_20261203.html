@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>三处终签 · 签字页（2026-12-03）</title>
+<style>
+@page { size: A4; margin: 12mm 13mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", "SimSun", sans-serif; color: #111; font-size: 10.5pt; line-height: 1.45; }
+.page { width: 184mm; min-height: 273mm; margin: 0 auto; }
+h1 { font-size: 17pt; margin: 0 0 2mm; letter-spacing: .5px; }
+.sub { color: #555; font-size: 9.5pt; margin-bottom: 3mm; }
+.meta { display: flex; gap: 4mm; flex-wrap: wrap; font-size: 9pt; border-top: 1px solid #333; border-bottom: 1px solid #333; padding: 2mm 0; margin-bottom: 3mm; }
+.meta b { font-weight: 600; }
+.check { border: 1px solid #bbb; background: #fafafa; padding: 2.2mm 3mm; margin-bottom: 3mm; }
+.check h2 { font-size: 10pt; margin: 0 0 1.2mm; }
+.check ul { margin: 0; padding-left: 4.5mm; }
+.check li { margin: .5mm 0; }
+.block { border: 1px solid #333; padding: 2.5mm 3mm; margin-bottom: 3mm; page-break-inside: avoid; }
+.block h2 { font-size: 11.5pt; margin: 0 0 1.2mm; display: flex; justify-content: space-between; gap: 4mm; }
+.block h2 span { font-size: 8.5pt; color: #555; font-weight: 400; white-space: nowrap; }
+.statement { font-size: 10pt; margin: 0 0 2mm; }
+.sig { display: flex; gap: 6mm; flex-wrap: wrap; font-size: 10pt; margin-top: 1mm; }
+.sig div { min-width: 52mm; }
+.line { display: inline-block; border-bottom: 1px solid #111; min-width: 26mm; height: 4.5mm; }
+.date { min-width: 28mm; }
+.note { font-size: 8.5pt; color: #555; margin-top: 1mm; }
+.footer { border-top: 1px solid #333; margin-top: 2mm; padding-top: 1.5mm; font-size: 9pt; color: #333; }
+.print-btn { position: fixed; right: 10mm; top: 8mm; padding: 2mm 4mm; font-size: 10pt; cursor: pointer; }
+@media print { .print-btn { display: none; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">打印 / 另存为 PDF</button>
+<div class="page">
+<h1>最终汇报材料 · 三处终签签字页</h1>
+<div class="sub">2026-12-14 最终汇报｜签字即冻结：数字与措辞不再改，只允许错别字</div>
+<div class="meta">
+  <div><b>技术签字人：</b>阎浩文（待签）</div>
+  <div><b>口径审核人：</b>蓝喜阳（待签）</div>
+  <div><b>主讲人：</b><span class="line" style="min-width:26mm"></span></div>
+  <div><b>签字日期：</b><span class="line date"></span></div>
+</div>
+
+<div class="check">
+<h2>签字前 3 分钟核对（逐项打勾）</h2>
+<ul>
+<li>T1：契约 9 字段；OOD“演示配置启用、默认关闭”；因果滤波 sosfilt + 跨 chunk 状态；未训练/低置信 → idle。</li>
+<li>T4：0.3 是 M3 项目内部判据，不是竞赛线；次高 S09≈13.1；0.466/0.481 为全量 0train + trial 投票；3.0 s 为上界推导。</li>
+<li>T3：5 受试；3/5 过线为 S01/S03/S05；S02 单类崩溃；S04 未检出稳定侧化；均值不宣称达标。</li>
+<li>许可：数据集 CC0 1.0（DataCite 10.5524/100542）；论文 CC BY 4.0（Crossref 10.1093/gigascience/giz002）。</li>
+<li>对外：不报裸准确率；不说“现场真人采集”；不说“0.3 是竞赛达标线”。</li>
+</ul>
+</div>
+
+<div class="block">
+<h2>① T1 链路稿 v3 · 技术终签 <span>docs/最终汇报_链路讲解稿_v3_成稿_20261203.md</span></h2>
+<p class="statement">本人已核对 T1 v3 的 9 字段输出契约、因果滤波、2.0 s / 0.5 s 滑窗、idle 红线与 OOD 口径（演示配置启用、默认关闭），确认技术表述可对外讲解。</p>
+<div class="sig">
+  <div>技术签字：<span class="line"></span></div>
+  <div>日期：<span class="line date"></span></div>
+</div>
+<div class="sig" style="margin-top:1mm">
+  <div>主讲人：<span class="line"></span></div>
+  <div>口径审核：<span class="line"></span></div>
+</div>
+<div class="note">主讲人姓名/分工请在 12/05 前回填；回填后本页仍有效。</div>
+</div>
+
+<div class="block">
+<h2>② T4 数值与行业对比表 v2 · 数字终签 <span>docs/最终汇报_数值与行业对比表_v2_20261124.md</span></h2>
+<p class="statement">本人确认 T4 v2 的 7 行数字、口径与出处；0.3 为 M3 项目内部判据，0.466/0.481 为全量 0train + trial 投票，3.0 s 为上界推导（非实测），ITR 6.8/11.9 为文献示例。</p>
+<div class="sig">
+  <div>技术签字：<span class="line"></span></div>
+  <div>日期：<span class="line date"></span></div>
+  <div>口径审核：<span class="line"></span></div>
+</div>
+</div>
+
+<div class="block">
+<h2>③ T3 OpenBMI 五受试证据 · 证据终签 <span>docs/evidence/T3_openbmi_20261203/README.md</span></h2>
+<p class="statement">本人确认 T3 五受试 Kappa、S02“跨会话全预测右（单类崩溃）”、S04“未检出稳定侧化”，以及 3/5 过线名单 S01/S03/S05；同意“不宣称五受试平均达标”。</p>
+<div class="sig">
+  <div>技术签字：<span class="line"></span></div>
+  <div>日期：<span class="line date"></span></div>
+  <div>口径审核：<span class="line"></span></div>
+</div>
+<div class="note">数据许可：CC0 1.0（DataCite DOI 10.5524/100542）；论文：CC BY 4.0（Crossref DOI 10.1093/gigascience/giz002）。NEMAR 镜像另标 GPL-3.0，若从该镜像下载按其页面执行。</div>
+</div>
+
+<div class="footer">
+签字后归档：本页 + T1 v3 + T4 v2 + T3 README 一并冻结。未关闭项：主讲人待回填；B1 原始日志仅本机（artifacts/ 不入库）；GitHub PR 演示待组内确认；录屏成片由黄凯森负责。
+</div>
+</div>
+</body>
+</html>
