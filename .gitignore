@@ -18,6 +18,15 @@ data/
 *.jsonl
 !bci-decoder/game/platformer/replay_demo.jsonl
 
+# —— 早期弹球备选栈（2026-10-21 拍板：pong/ws_client 等不入库，仅本地保留）——
+bci-decoder/game/pong.py
+bci-decoder/game/config_game.yaml
+bci-decoder/game/input_source.py
+bci-decoder/game/render.py
+bci-decoder/game/ws_client.py
+bci-decoder/game/tests/test_ws_protocol.py
+bci-decoder/tools/verify_game_headless.py
+
 # —— 本地工具与运行时状态（脚本入库，产物不入库）——
 .deepworks/
 .opencode-router/
