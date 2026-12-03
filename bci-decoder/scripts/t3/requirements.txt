@@ -1,0 +1,9 @@
+# T3 / OpenBMI 基线复现环境（实测版本，Python 3.14.7）
+# 该环境独立于 bci-decoder/.venv：后者只装 MVP 运行依赖，不含 mne。
+# 用法：
+#   python -m venv .venv_t3
+#   .venv_t3\Scripts\python.exe -m pip install -r scripts\t3\requirements.txt
+mne==1.13.2
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1

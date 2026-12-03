@@ -1,0 +1,16 @@
+﻿======================================================================
+[within-session] session1: 前25/类 训练 -> 后25/类 测试 (同管线)
+data: D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542
+======================================================================
+[S01] within-session1: 窗口 kappa=+0.373 acc=0.687 | trial投票 kappa=+0.400 acc=0.700
+[S02] within-session1: 窗口 kappa=+0.533 acc=0.767 | trial投票 kappa=+0.480 acc=0.740
+[S03] within-session1: 窗口 kappa=+0.160 acc=0.580 | trial投票 kappa=+0.160 acc=0.580
+[S04] within-session1: 窗口 kappa=-0.200 acc=0.400 | trial投票 kappa=-0.280 acc=0.360
+[S05] within-session1: 窗口 kappa=+0.507 acc=0.753 | trial投票 kappa=+0.520 acc=0.760
+----------------------------------------------------------------------
+MEAN within-session: kappa_win=+0.275 kappa_trial=+0.256
+  kappa>=0.30: window 3/5, trial 3/5
+解读: 若某受试 within≈0 -> 该受试在本管线下无可分 MI 信号(个体差异);
+      若 within>0 但 cross-session≈0 -> 跨会话漂移/校准失效。
+内部工程证据, 不对外报告。
+  CSV -> ..\.deepworks\tmp\t3_within.csv

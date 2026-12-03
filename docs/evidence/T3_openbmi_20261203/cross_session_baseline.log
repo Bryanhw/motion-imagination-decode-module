@@ -1,0 +1,59 @@
+﻿======================================================================
+[T3-OpenBMI] multi-subject baseline: session1 训练 N=20/类 -> session2 测试
+data: D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542
+======================================================================
+
+--- subject 1 ---
+  train: session1 trials=100 (left=50, right=50)
+  test : session2 trials=100 (left=50, right=50)
+  训练子集: 40 trials (20/类)
+  窗口化: train=(120, 8, 500), test=(300, 8, 500)
+  [S01] 窗口级:  acc=0.640  kappa=+0.280
+  [S01] trial-级投票: acc=0.650  kappa=+0.300
+
+--- subject 2 ---
+  train: session1 trials=100 (left=50, right=50)
+  test : session2 trials=100 (left=50, right=50)
+  训练子集: 40 trials (20/类)
+  窗口化: train=(120, 8, 500), test=(300, 8, 500)
+  [S02] 窗口级:  acc=0.500  kappa=+0.000
+  [S02] trial-级投票: acc=0.500  kappa=+0.000
+
+--- subject 3 ---
+  train: session1 trials=100 (left=50, right=50)
+  test : session2 trials=100 (left=50, right=50)
+  训练子集: 40 trials (20/类)
+  窗口化: train=(120, 8, 500), test=(300, 8, 500)
+  [S03] 窗口级:  acc=0.683  kappa=+0.367
+  [S03] trial-级投票: acc=0.680  kappa=+0.360
+
+--- subject 4 ---
+  train: session1 trials=100 (left=50, right=50)
+  test : session2 trials=100 (left=50, right=50)
+  训练子集: 40 trials (20/类)
+  窗口化: train=(120, 8, 500), test=(300, 8, 500)
+  [S04] 窗口级:  acc=0.570  kappa=+0.140
+  [S04] trial-级投票: acc=0.600  kappa=+0.200
+
+--- subject 5 ---
+  train: session1 trials=100 (left=50, right=50)
+  test : session2 trials=100 (left=50, right=50)
+  训练子集: 40 trials (20/类)
+  窗口化: train=(120, 8, 500), test=(300, 8, 500)
+  [S05] 窗口级:  acc=0.687  kappa=+0.373
+  [S05] trial-级投票: acc=0.680  kappa=+0.360
+======================================================================
+汇总 (每受试: session1 训20/类 -> session2 测):
+   Subj   Kappa_win   Acc_win   Kappa_trial  Acc_trial
+      1      +0.280     0.640        +0.300      0.650
+      2      +0.000     0.500        +0.000      0.500
+      3      +0.367     0.683        +0.360      0.680
+      4      +0.140     0.570        +0.200      0.600
+      5      +0.373     0.687        +0.360      0.680
+   MEAN      +0.232     0.616        +0.244      0.622
+  kappa>=0.30: window 2/5, trial 3/5
+  median kappa: window +0.280, trial +0.300
+  CSV -> ..\.deepworks\tmp\t3_cross.csv
+----------------------------------------------------------------------
+口径: notch50+bp8-30(4)+CAR | 窗 2.0s/0.5s (cue后250点起) | CSP(4,log)+LDA(lsqr,shrinkage)
+线索: Kappa>0.3 为 M3/M4 达标线; 本数字为内部工程证据, 不对外报告。
