@@ -1,0 +1,56 @@
+==============================================================================
+[N3-ablation] dataset=bci4_2a | 通道子集消融（不是分区融合）
+分组: ['motor_core', 'motor']
+==============================================================================
+
+--- S01 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.449 acc_win=0.725 | kappa_trial=+0.472 acc_trial=0.736
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.583 acc_win=0.792 | kappa_trial=+0.625 acc_trial=0.812
+
+--- S02 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.037 acc_win=0.519 | kappa_trial=+0.056 acc_trial=0.528
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.097 acc_win=0.549 | kappa_trial=+0.083 acc_trial=0.542
+
+--- S03 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.528 acc_win=0.764 | kappa_trial=+0.542 acc_trial=0.771
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.560 acc_win=0.780 | kappa_trial=+0.583 acc_trial=0.792
+
+--- S04 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.292 acc_win=0.646 | kappa_trial=+0.333 acc_trial=0.667
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.306 acc_win=0.653 | kappa_trial=+0.319 acc_trial=0.660
+
+--- S05 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.009 acc_win=0.505 | kappa_trial=+0.014 acc_trial=0.507
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.116 acc_win=0.558 | kappa_trial=+0.139 acc_trial=0.569
+
+--- S06 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.097 acc_win=0.549 | kappa_trial=+0.083 acc_trial=0.542
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.171 acc_win=0.586 | kappa_trial=+0.139 acc_trial=0.569
+
+--- S07 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.009 acc_win=0.505 | kappa_trial=+0.000 acc_trial=0.500
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.009 acc_win=0.505 | kappa_trial=+0.014 acc_trial=0.507
+
+--- S08 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.505 acc_win=0.752 | kappa_trial=+0.500 acc_trial=0.750
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.778 acc_win=0.889 | kappa_trial=+0.792 acc_trial=0.896
+
+--- S09 ---  train=(40, 22, 1001) (left=20, right=20)  test=(144, 22, 1001) (left=72, right=72)
+  [运动区核心 (C3,Cz,C4)                  ] kappa_win=+0.667 acc_win=0.833 | kappa_trial=+0.667 acc_trial=0.833
+  [运动区完整 (C3,Cz,C4,CP3,CP4)          ] kappa_win=+0.653 acc_win=0.826 | kappa_trial=+0.667 acc_trial=0.833
+
+==============================================================================
+汇总（均值，基线组 = motor_core）
+  group                             n  Kappa_win    Δ_win  Kappa_trial  Δ_trial
+  motor_core                        9     +0.288   +0.000       +0.296   +0.000
+  motor                             9     +0.364   +0.076       +0.373   +0.077
+
+逐受试配对 Δ（后一组 − 前一组；均值与 95% bootstrap 区间，n_boot=10000）
+  motor_core                  → motor                        kappa_window  Δ=+0.076 [95%CI +0.027, +0.136]  逐受试=[ 0.134, 0.06 , 0.032, 0.014, 0.106, 0.074, 0.   , 0.273,-0.014]
+  motor_core                  → motor                        kappa_trial   Δ=+0.077 [95%CI +0.025, +0.142]  逐受试=[ 0.153, 0.028, 0.042,-0.014, 0.125, 0.056, 0.014, 0.292, 0.   ]
+  CSV -> ..\.deepworks\tmp\n3_bci2a_ablation.csv
+  Δ CSV -> ..\.deepworks\tmp\n3_bci2a_ablation_deltas.csv
+------------------------------------------------------------------------------
+口径: notch50 + bp8-30(4) + 子集内 CAR | 窗 2.0s/0.5s (cue后1.0s起, 3窗/trial) | CSP(4,log,reg=oas) + LDA(lsqr,shrinkage=auto) | session1 前20/类 训 → session2 全测
+注意: BCI IV 2a **无 P3/P4/Oz**，本结果只涉及运动区内部子集，不能推及顶叶/枕叶。
+红线: Kappa 为内部工程证据，不对外报告准确率；本消融不是分区特征/决策融合。

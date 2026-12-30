@@ -1,0 +1,49 @@
+==============================================================================
+[N3-ablation] dataset=openbmi | 通道子集消融（不是分区融合）
+分组: ['motor', 'motor_parietal', 'motor_parietal_occipital']
+==============================================================================
+
+--- S01 ---  train=(40, 8, 1001) (left=20, right=20)  test=(100, 8, 1001) (left=50, right=50)
+  [运动区 (C3,Cz,C4,CP3,CP4)            ] kappa_win=+0.227 acc_win=0.613 | kappa_trial=+0.240 acc_trial=0.620
+  [运动区+顶叶 (+P3,P4)                   ] kappa_win=+0.347 acc_win=0.673 | kappa_trial=+0.360 acc_trial=0.680
+  [运动区+顶叶+枕叶 (+Oz, 完整8通道)            ] kappa_win=+0.280 acc_win=0.640 | kappa_trial=+0.300 acc_trial=0.650
+
+--- S02 ---  train=(40, 8, 1001) (left=20, right=20)  test=(100, 8, 1001) (left=50, right=50)
+  [运动区 (C3,Cz,C4,CP3,CP4)            ] kappa_win=+0.000 acc_win=0.500 | kappa_trial=+0.000 acc_trial=0.500
+  [运动区+顶叶 (+P3,P4)                   ] kappa_win=+0.007 acc_win=0.503 | kappa_trial=+0.000 acc_trial=0.500
+  [运动区+顶叶+枕叶 (+Oz, 完整8通道)            ] kappa_win=+0.000 acc_win=0.500 | kappa_trial=+0.000 acc_trial=0.500
+
+--- S03 ---  train=(40, 8, 1001) (left=20, right=20)  test=(100, 8, 1001) (left=50, right=50)
+  [运动区 (C3,Cz,C4,CP3,CP4)            ] kappa_win=+0.487 acc_win=0.743 | kappa_trial=+0.500 acc_trial=0.750
+  [运动区+顶叶 (+P3,P4)                   ] kappa_win=+0.420 acc_win=0.710 | kappa_trial=+0.480 acc_trial=0.740
+  [运动区+顶叶+枕叶 (+Oz, 完整8通道)            ] kappa_win=+0.367 acc_win=0.683 | kappa_trial=+0.360 acc_trial=0.680
+
+--- S04 ---  train=(40, 8, 1001) (left=20, right=20)  test=(100, 8, 1001) (left=50, right=50)
+  [运动区 (C3,Cz,C4,CP3,CP4)            ] kappa_win=+0.040 acc_win=0.520 | kappa_trial=+0.020 acc_trial=0.510
+  [运动区+顶叶 (+P3,P4)                   ] kappa_win=+0.053 acc_win=0.527 | kappa_trial=+0.040 acc_trial=0.520
+  [运动区+顶叶+枕叶 (+Oz, 完整8通道)            ] kappa_win=+0.140 acc_win=0.570 | kappa_trial=+0.200 acc_trial=0.600
+
+--- S05 ---  train=(40, 8, 1001) (left=20, right=20)  test=(100, 8, 1001) (left=50, right=50)
+  [运动区 (C3,Cz,C4,CP3,CP4)            ] kappa_win=+0.247 acc_win=0.623 | kappa_trial=+0.220 acc_trial=0.610
+  [运动区+顶叶 (+P3,P4)                   ] kappa_win=+0.253 acc_win=0.627 | kappa_trial=+0.260 acc_trial=0.630
+  [运动区+顶叶+枕叶 (+Oz, 完整8通道)            ] kappa_win=+0.373 acc_win=0.687 | kappa_trial=+0.360 acc_trial=0.680
+
+==============================================================================
+汇总（均值，基线组 = motor）
+  group                             n  Kappa_win    Δ_win  Kappa_trial  Δ_trial
+  motor                             5     +0.200   +0.000       +0.196   +0.000
+  motor_parietal                    5     +0.216   +0.016       +0.228   +0.032
+  motor_parietal_occipital          5     +0.232   +0.032       +0.244   +0.048
+
+逐受试配对 Δ（后一组 − 前一组；均值与 95% bootstrap 区间，n_boot=10000）
+  motor                       → motor_parietal               kappa_window  Δ=+0.016 [95%CI -0.036, +0.075]  逐受试=[ 0.12 , 0.007,-0.067, 0.013, 0.007]
+  motor                       → motor_parietal               kappa_trial   Δ=+0.032 [95%CI -0.004, +0.080]  逐受试=[ 0.12, 0.  ,-0.02, 0.02, 0.04]
+  motor_parietal              → motor_parietal_occipital     kappa_window  Δ=+0.016 [95%CI -0.049, +0.081]  逐受试=[-0.067,-0.007,-0.053, 0.087, 0.12 ]
+  motor_parietal              → motor_parietal_occipital     kappa_trial   Δ=+0.016 [95%CI -0.072, +0.104]  逐受试=[-0.06, 0.  ,-0.12, 0.16, 0.1 ]
+  motor                       → motor_parietal_occipital     kappa_window  Δ=+0.032 [95%CI -0.051, +0.101]  逐受试=[ 0.053, 0.   ,-0.12 , 0.1  , 0.127]
+  motor                       → motor_parietal_occipital     kappa_trial   Δ=+0.048 [95%CI -0.056, +0.140]  逐受试=[ 0.06, 0.  ,-0.14, 0.18, 0.14]
+  CSV -> ..\.deepworks\tmp\n3_openbmi_ablation.csv
+  Δ CSV -> ..\.deepworks\tmp\n3_openbmi_ablation_deltas.csv
+------------------------------------------------------------------------------
+口径: notch50 + bp8-30(4) + 子集内 CAR | 窗 2.0s/0.5s (cue后1.0s起, 3窗/trial) | CSP(4,log,reg=oas) + LDA(lsqr,shrinkage=auto) | session1 前20/类 训 → session2 全测
+红线: Kappa 为内部工程证据，不对外报告准确率；本消融不是分区特征/决策融合。
