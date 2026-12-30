@@ -1,0 +1,13 @@
+﻿dataset,scope,z,n_subject_sessions,n_bad_any_total,n_flat_total,n_high_amp_total,n_low_amp_total,n_corr_outlier_total,n_bad_any_mean
+bci2a,all,2.5,18,19,0,3,9,7,1.055556
+bci2a,contract,2.5,18,20,0,2,4,18,1.111111
+openbmi,all,2.5,10,17,0,14,0,3,1.700000
+openbmi,contract,2.5,10,9,0,8,0,1,0.900000
+bci2a,all,3.0,18,2,0,0,1,1,0.111111
+bci2a,contract,3.0,18,18,0,0,0,18,1.000000
+openbmi,all,3.0,10,7,0,7,0,0,0.700000
+openbmi,contract,3.0,10,4,0,3,0,1,0.400000
+bci2a,all,3.5,18,0,0,0,0,0,0.000000
+bci2a,contract,3.5,18,18,0,0,0,18,1.000000
+openbmi,all,3.5,10,4,0,4,0,0,0.400000
+openbmi,contract,3.5,10,1,0,1,0,0,0.100000

@@ -38,7 +38,10 @@
    带通+CAR 后又回到 4.52（`quality_per_subject_stage.csv`）。陷波器（Q=30）只在 50.000 Hz 附近很窄的
    频带内衰减，对极强、且频率不严格落在 50.000 Hz 的线噪只能部分衰减。
 7. **最终阶段被标记的异常通道**（scope=all，共 8 个受试×session 命中，表 E）：
-   OpenBMI 的 Fp1 / Fp2 / AF7 / AF8（额区，共 6 处）与 2a 的 C2 / Cz（各 1 处）。**阈值为工程默认初值，未经人工拍板。**
+   OpenBMI 的 Fp1 / Fp2 / AF7 / AF8（额区，共 6 处）与 2a 的 C2 / Cz（各 1 处）。
+   **`amp_z = corr_z = 3.0` 已定值（FASTER ±3 口径，见 §7），但该清单对 z 阈值敏感**
+   （`scope=all` 合计：z=2.5 → 36 处、z=3.0 → 9 处、z=3.5 → 4 处，见 §3.8），
+   **引用必须连同 z 值与敏感性表一起给**。
 
 ---
 
@@ -100,9 +103,9 @@ PSD 用 Welch：分段 4.0 s（1000 点）、50% 重叠、`detrend='constant'`�
 | 试次内窗口伪迹率 `artifact_rate_windows_trial` | 只统计完全落在试次段内的滑窗（每试次 5 个） | 窗口不跨试次边界 |
 | 试次级伪迹率 `artifact_rate_trials` | 含 ≥1 个脏窗口的试次比例 | `mean_dirty_window_frac_per_trial` 是每试次脏窗口比例的均值 |
 | 数据集自带标记对照 `n_trials_dataset_flagged` / `n_trials_both_flagged` / `n_trials_ptp_only` / `n_trials_dataset_only` | 2a 的 `data.artifacts` 与本报告 ptp 口径的逐试次交叉表 | 仅 2a 有；OpenBMI 无自带标记（全 0） |
-| 平坦通道 `flag_flat` | $\mathrm{std}_c \le \max(10^{-6}\ \mu V,\ 0.01\times\operatorname{median}\mathrm{std})$ | 阈值待拍板 |
-| 幅度异常 `flag_high_amp` / `flag_low_amp` | 对 $\log_{10}\mathrm{std}_c$ 求稳健 $z$（中位数/MAD），$z>3$ / $z<-3$ | 尺度下限 `min_scale=0.05`，防止 MAD 退化造成假阳性；阈值待拍板 |
-| 相关异常 `flag_corr_outlier` | 每通道与其余通道的 $\overline{|r|}$ 的稳健 $z$，$|z|>3$ | 同上；零方差通道的相关系数按 0 计 |
+| 平坦通道 `flag_flat` | $\mathrm{std}_c \le \max(10^{-6}\ \mu V,\ 0.01\times\operatorname{median}\mathrm{std})$ | 脚本默认（`flat_abs_floor_uv=1e-6`、`flat_rel=0.01`），**未定值**（见 §7） |
+| 幅度异常 `flag_high_amp` / `flag_low_amp` | 对 $\log_{10}\mathrm{std}_c$ 求稳健 $z$（中位数/MAD），$z>3$ / $z<-3$ | z 阈值 `amp_z=3.0` **已定值**（FASTER ±3 口径，见 §7、§3.8）；尺度下限 `min_scale=0.05` 仍为脚本默认、**未定值** |
+| 相关异常 `flag_corr_outlier` | 每通道与其余通道的 $\overline{|r|}$ 的稳健 $z$，$|z|>3$ | z 阈值 `corr_z=3.0` **已定值**（见 §7、§3.8）；`min_scale` 同上；零方差通道的相关系数按 0 计 |
 | 原始取值范围 `raw_value_min_uv` / `raw_value_max_uv` | 该受试×session 全部通道、全部段的最小/最大原始值 | 用来判断数据是否被限幅 |
 
 **聚合方式**：多个连续段（2a 每 session 6 段）时，绝对功率与 std 按**段时长加权**聚合；
@@ -226,6 +229,81 @@ BCI IV 2a 的 18 个受试×session 取值范围**完全一致**（`-100` / `99.
 
 图题一律标注「代理指标，非 SNR」。
 
+### 3.7 正式口径（本轮定值）
+
+**① 坏道标记的正式口径 = 最终阶段 `bandpass_car`。**
+FASTER 与 PREP 的惯例都是在**滤波 / 稳健参考之后**再判坏道（坏道判据依赖通道间相关与幅度，
+在原始阶段判会被慢漂移与参考方式主导；FASTER 的公开流程即「数据降采样并滤波后」再判 deviant channels）。
+因此本目录中 `raw` / `notch` / `bandpass` 三个阶段的坏道标记**仅作对照**，
+正式口径只取 `stage == bandpass_car` 的标记。
+
+**② 正式报告口径**（与在线冻结契约同源，实际取值见 `run_manifest.json`）：
+
+| 项 | 取值 |
+|---|---|
+| 试次段 | **4.0 s**：2a 为 `[onset + 2.0 s, onset + 6.0 s)`，OpenBMI 为 `[onset, onset + 4.0 s)` |
+| 每段丢弃开头（settle） | **2.0 s**（排除因果滤波器启动瞬态；四个阶段同样丢弃，口径一致） |
+| 滑窗 / 步长 | **2.0 s / 0.5 s**（冻结契约，未改动） |
+| 坏道阈值 | `amp_z = 3.0`、`corr_z = 3.0`（已定值，见 §7）；`flat_abs_floor_uv` / `flat_rel` / `min_scale` 仍为脚本默认、**未定值** |
+
+**③ 仅报告用途。** 本目录的坏道标记**只用于报告**：**不改在线链路、不删通道、不插值**。
+若将来要把坏道标记用于**删除或插值通道**，必须走 `docs/MVP规格说明书.md` 第 9 节的变更流程，
+不得由本证据直接推导实现。
+
+### 3.8 坏道 z 阈值敏感性（`amp_z` = `corr_z` = 2.5 / 3.0 / 3.5）
+
+只改 CLI 参数 `--amp-z` / `--corr-z`，其余参数与本目录原运行完全一致
+（`--datasets bci2a,openbmi --no-figures`，预处理配置仍读 `configs/default.yaml`），
+**未改动任何代码、默认值与在线链路**。两档敏感性运行的产物写在
+`.deepworks/tmp/n1_sens_z25` 与 `.deepworks/tmp/n1_sens_z35`（**不覆盖本目录**），确切命令：
+
+```powershell
+# 工作目录：D:\校企合作项目\bci-decoder   （Windows PowerShell 5.1，不要用 &&）
+D:\校企合作项目\bci-decoder\.venv\Scripts\python.exe scripts\quality_metrics.py --datasets bci2a,openbmi --no-figures --amp-z 2.5 --corr-z 2.5 --out-dir ..\.deepworks\tmp\n1_sens_z25
+D:\校企合作项目\bci-decoder\.venv\Scripts\python.exe scripts\quality_metrics.py --datasets bci2a,openbmi --no-figures --amp-z 3.5 --corr-z 3.5 --out-dir ..\.deepworks\tmp\n1_sens_z35
+```
+
+两档均运行成功（28 个受试×session 的 `status` 全为 `ok`，各写出 224 行
+`quality_per_subject_stage.csv`）。下表只统计**最终阶段 `bandpass_car`** 的坏道标记；
+`z = 3.0` 一列**直接取自本目录既有 `quality_per_subject_stage.csv`**，未重跑、未改动。
+完整表见 `sensitivity_badchannel_z.csv`。
+
+| dataset | scope | z | 受试×session | n_bad_any 合计 | n_flat 合计 | n_high_amp 合计 | n_low_amp 合计 | n_corr_outlier 合计 | n_bad_any 均值 |
+|---|---|---|---|---|---|---|---|---|---|
+| bci2a | all | 2.5 | 18 | 19 | 0 | 3 | 9 | 7 | 1.055556 |
+| bci2a | all | **3.0** | 18 | 2 | 0 | 0 | 1 | 1 | 0.111111 |
+| bci2a | all | 3.5 | 18 | 0 | 0 | 0 | 0 | 0 | 0.000000 |
+| bci2a | contract | 2.5 | 18 | 20 | 0 | 2 | 4 | 18 | 1.111111 |
+| bci2a | contract | **3.0** | 18 | 18 | 0 | 0 | 0 | 18 | 1.000000 |
+| bci2a | contract | 3.5 | 18 | 18 | 0 | 0 | 0 | 18 | 1.000000 |
+| openbmi | all | 2.5 | 10 | 17 | 0 | 14 | 0 | 3 | 1.700000 |
+| openbmi | all | **3.0** | 10 | 7 | 0 | 7 | 0 | 0 | 0.700000 |
+| openbmi | all | 3.5 | 10 | 4 | 0 | 4 | 0 | 0 | 0.400000 |
+| openbmi | contract | 2.5 | 10 | 9 | 0 | 8 | 0 | 1 | 0.900000 |
+| openbmi | contract | **3.0** | 10 | 4 | 0 | 3 | 0 | 1 | 0.400000 |
+| openbmi | contract | 3.5 | 10 | 1 | 0 | 1 | 0 | 0 | 0.100000 |
+
+（合计 = 该 `dataset` × `scope` 下全部受试×session 求和；均值 = 合计 ÷ 受试×session 数。
+`n_bad_any` 是「任一判据命中」的通道数，同一通道命中多个判据只计一次，故 `n_bad_any` 合计 ≤ 四个分项之和。）
+
+**结论：标记数随 z 增大单调下降，但幅度明显——`z = 3.0` 的具体标记清单对阈值敏感，不能脱离 z 值单独引用。**
+
+- **方向与幅度**：`scope = all` 的 `n_bad_any` 合计为 **36（z=2.5）→ 9（z=3.0）→ 4（z=3.5）**，
+  其中 2a 为 19 → 2 → 0、OpenBMI 为 17 → 7 → 4。z 从 3.0 放宽到 2.5 标记数约翻 4 倍，
+  从 3.0 收紧到 3.5 约减半；**变化明显，不是「3.0 附近结论稳健」**。
+- **标记集合严格嵌套**：阈值只参与比较、不参与 z 的计算，三档的 `z_std` / `mean_abs_r` 数值完全一致，
+  因此 `z=3.5` 的标记 ⊂ `z=3.0` 的标记 ⊂ `z=2.5` 的标记（逐通道核对过 `quality_per_channel.csv`）。
+- **对阈值稳健的部分**：OpenBMI 的高幅标记以额区/前部通道（Fp1 / Fp2 / AF7 / AF8）为主
+  （z=3.0 的 7 处全部落在该区域），其中 `z_std ≥ 3.5` 的 4 处（S01 session2 AF8 3.84、
+  S03 session2 Fp1 4.38、S03 session2 Fp2 4.53、S05 session1 AF7 3.57）在三档下都被标记；
+  `n_flat` 在三档 × 两个数据集 × 两个 scope 上**全为 0**。
+- **对阈值敏感的部分**：2a 在 `scope = all` 上 z=3.5 时标记**归零**（原 2 处的判据值分别为
+  `z_std = −3.04` 与相关异常，均未达 3.5），z=2.5 时增至 19 处；
+  OpenBMI 在 z=2.5 时新增枕区/颞区通道（PO10 / P8 / O1 / O2 / TPP10h）与 3 处相关异常。
+- **`bci2a` × `contract` 行饱和、无区分度**：三档的 `n_corr_outlier` 都是 18（每个受试×session 恰好 1 个），
+  与阈值无关——与 §4 第 7 条「通道数很少时稳健 z 判别力很弱」的说明一致，**只作参考**。
+- 因此：**引用本目录任何坏道数字时，必须连同 z 值与本敏感性表一起给**，不得单独引用 §3.5 的通道清单。
+
 ---
 
 ## 4. 适用边界
@@ -246,8 +324,10 @@ BCI IV 2a 的 18 个受试×session 取值范围**完全一致**（`-100` / `99.
    OpenBMI 8/8 命中，但它是 62 通道系统，参考方式与在线设备不同。
 6. **绝对功率不可跨数据集直接比**：两套数据的采集链路、参考方式、通道数都不同；CAR 本身会大幅改变幅度
    （本目录中 8–30 Hz 绝对功率在 CAR 后明显下降）。
-7. **坏道阈值是工程默认初值**（`flat_abs_floor_uv=1e-6`、`flat_rel=0.01`、`amp_z=3.0`、`corr_z=3.0`、
-   `min_scale=0.05`），**未经人工拍板**；通道数很少时（`scope=contract` 只有 5 或 8 个通道）
+7. **坏道阈值分两类**：`amp_z = 3.0`、`corr_z = 3.0` **已定值**（FASTER ±3 口径，见 §7）；
+   `flat_abs_floor_uv=1e-6`、`flat_rel=0.01`、`min_scale=0.05` 仍为**脚本默认、未定值**。
+   但**已定值不等于结论稳健**：坏道标记清单对 z 阈值敏感（§3.8：`scope=all` 合计 36 → 9 → 4），
+   引用必须连同 z 值与敏感性表一起给。通道数很少时（`scope=contract` 只有 5 或 8 个通道）
    稳健 z 的判别力很弱，`contract` 行的 `n_corr_outlier` 只作参考。
 8. 本报告**不引入 ICA / ASR**，**未修改在线预处理链**，**未改动 2.0 s / 0.5 s 冻结契约**。
 
@@ -271,7 +351,8 @@ BCI IV 2a 的 18 个受试×session 取值范围**完全一致**（`-100` / `99.
    因此**不给出**「线噪抑制了 X%」这类结论。
 8. **不能推广到真实设备 / 临床。** 两套公开数据集的采集链路与本项目现场设备不同；
    本目录不是任何形式的临床或诊断依据。
-9. **不能替代人工复核。** 坏道阈值、伪迹阈值是否合适，需要人拍板（见第 7 节）。
+9. **不能替代人工复核。** 坏道 z 阈值虽已定值 3.0，但标记清单对阈值敏感（§3.8）；
+   平坦通道阈值、伪迹阈值是否合适仍需人拍板（见第 7 节）。
 
 ---
 
@@ -303,14 +384,39 @@ D:\校企合作项目\bci-decoder\.venv\Scripts\python.exe scripts\quality_metri
 
 ---
 
-## 7. 阈值定值与签署（留白，待人拍板）
+## 7. 阈值定值与签署（阈值已定值；签署留白待签）
 
 | 项 | 值 |
 |---|---|
-| 伪迹阈值 `artifact_ptp_uv` | 200 µV（**沿用在线冻结配置 `configs/default.yaml`，非本任务新定**） |
-| 坏道阈值 `flat_abs_floor_uv` / `flat_rel` / `amp_z` / `corr_z` / `min_scale` 的正式定值 | ______（待拍板；本次运行使用脚本默认值，见 `run_manifest.json`） |
-| 窗口/试次段/settle 口径是否作为正式口径 | ______（待拍板） |
-| 本证据是否可对外引用 | ______（待拍板；当前结论：**仅内部工程证据，不得对外**） |
+| 伪迹阈值 `artifact_ptp_uv` | 200 µV（**沿用在线冻结配置 `configs/default.yaml`，非本轮新定**） |
+| 坏道幅度阈值 `amp_z` | **3.0（已定值）** |
+| 坏道相关阈值 `corr_z` | **3.0（已定值）** |
+| 坏道阈值 `flat_abs_floor_uv` / `flat_rel` / `min_scale` | ______（**留空**：保持脚本默认 `1e-6` / `0.01` / `0.05`，**未经拍板**） |
+| 窗口/试次段/settle 口径是否作为正式口径 | 正式口径见 §3.7：试次段 4.0 s（2a 为 `[onset + 2.0 s, onset + 6.0 s)`、OpenBMI 为 `[onset, onset + 4.0 s)`）、每段丢弃开头 2.0 s（settle）、滑窗 2.0 s / 0.5 s；坏道标记的正式口径 = 最终阶段 `bandpass_car`（`raw` / `notch` / `bandpass` 阶段的标记仅作对照） |
+| 本证据是否可对外引用 | ______（待签；当前结论：**仅内部工程证据，不得对外**） |
+
+**`amp_z` / `corr_z` 定值 3.0 的依据**
+
+- **FASTER**（Nolan, Whelan & Reilly, 2010）把坏道判为「与邻近通道的平均相关系数、方差、Hurst 指数三者的
+  z 分数超出 **±3**」的通道
+  （[补充材料](https://pmc.ncbi.nlm.nih.gov/articles/instance/5858937/bin/NIHMS942738-supplement-Supplemental_Material.docx)）。
+  本脚本的 `flag_high_amp` / `flag_low_amp`（对 `log10(std)` 求稳健 z）与 `flag_corr_outlier`
+  （对平均 `|r|` 求稳健 z）与该判据同族：覆盖了「幅度/方差 + 相关」两个维度，**未实现 Hurst 指数**。
+- **PREP**（Bigdely-Shamlo et al., 2015）的**常见实现用 z > 5、r < 0.4** 判坏道
+  （[PMC8528493](https://pmc.ncbi.nlm.nih.gov/articles/PMC8528493/)），比 FASTER 宽松得多。
+- 因此 **3.0 是方法族默认、不是唯一标准**。引用本目录的坏道数字时**必须连同 §3.8 的敏感性结果一起给**，
+  不得单独引用 §3.5 的通道清单。
+
+**`flat_abs_floor_uv` / `flat_rel` / `min_scale` 保持留空的理由**
+
+1. **无文献锚点**：这三个参数是工程防退化保护（平坦通道的绝对下限 / 相对下限、稳健 z 的尺度下限），
+   FASTER 与 PREP 的公开判据里没有对应项，找不到可引用的定值依据。
+2. **本批数据无区分度**：两个数据集 × 四个阶段 × 两个 scope **全程 0 个平坦通道**（§3.5），
+   `flat_abs_floor_uv` / `flat_rel` 取任何合理值都不改变结果，**现在定值收益为零**。
+   `min_scale` 只在 MAD 退化（尺度接近 0）时起作用，同样无文献锚点。
+
+**阈值定值来源**：本次由 **AI 研判 + 用户授权定值**（依据见本节）。
+**拍板人**：______（待签）
 
 | 角色 | 签署 |
 |---|---|

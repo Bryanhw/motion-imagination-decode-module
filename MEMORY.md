@@ -1,4 +1,27 @@
-﻿# MEMORY.md
+# MEMORY.md
+
+> **2026-12-30 晚（阈值定值 + 判定语义变更 + N1 敏感性；已 push 到 `origin/main`）**：
+> ① **授权**：用户授权按研判定值（未定项可综合研判后取值或留空，**必须留取舍原因**），同步后可 push。
+> ② **N2 定值 2 项**：`min_trials_per_class = 20`（规格 20–30 + D1 梯度 N=20 达峰、N=30 边际趋缓 + 外部 MI 跨会话研究常以 n_cal=20/类为主预算；取下界 20 而非 30，避免误拒已达峰的校准）；`max_majority_prediction_share = 1.0` 且**比较方向改为严格小于**（只拦完全塌缩；更严阈值会把 2a S07 占比 0.655 误拒；**必须用 `<`**——`<=` 配 1.0 永不触发，已加单测锁死）。
+> ③ **N2 留空 4 项及理由**：`min_cv_kappa`（无学界定例，Landis–Koch 评的是评阅者一致性；单次 5 折点估计噪声大，折间 std 最高 0.34；**循环性**——弱/强标签来自同批数据；**盲区**——OpenBMI S02 跨会话崩溃但内部 CV Kappa=0.66）；`min_windows_per_class`（**本轮发现的坑**：依赖 trial 段长度，证据 4.0 s→5 窗/trial→100，而 `calibrate.py` 默认 `--trial-seconds 2.0`→1 窗/trial→20，定 100 会误拒默认口径、定 20 则冗余）；`min_minority_class_share`（与前者冗余，本批恒 0.5）；`max_artifact_window_rate`（ptp 口径在 2a 失效 + 本批 13/14 为 0 + autoreject 主张阈值由数据估计）。
+> ④ **判定语义变更（重要）**：旧「任一阈值未设 → 一律 undetermined」改为**可拒不可放**——已设阈值检查失败即 `fail`；否则 `undetermined`；仅全部阈值已设且全部通过才可能 `pass`。**只新增 fail 的可能、不产生新 pass**，安全性不降低；`GATE_VERSION 0.1.0 → 0.2.0`（阈值与版本绑定）。`calibrate.py` 部署行为不变（仍产出四件套、不阻止部署，metadata 如实记 `fail`）。14 例证据按新阈值重跑：两项已设检查全 pass、verdict 仍 `undetermined`（**永不 pass** 是设计意图）。
+> ⑤ **N1 定值**：`amp_z = corr_z = 3.0`（FASTER ±3 口径；PREP 实现常用 z>5、r<0.4 → **3.0 是方法族默认、不是唯一标准**）；平坦三项（`flat_abs_floor_uv` / `flat_rel` / `min_scale`）**留空**（无文献锚点 + 本批全程 0 个平坦通道、无区分度）；**坏道正式口径 = 最终阶段 `bandpass_car`**（与 FASTER/PREP 滤波后判坏道的惯例一致）；试次段 4.0 s / 每段丢弃开头 2.0 s / 滑窗 2.0 s-0.5 s 定为正式报告口径，**仅报告用途**（不改在线链路、不删通道、不插值；将来若用于删/插通道必须走规格书 §9）。
+> ⑥ **N1 敏感性（新增 `sensitivity_badchannel_z.csv`）**：z=2.5 / 3.0 / 3.5 三档，`scope=all` 坏道合计 **36 → 9 → 4**（2a 19→2→0、OpenBMI 17→7→4）→ **3.0 的标记清单对阈值敏感，不能脱离 z 值单独引用**；标记集合严格嵌套；稳健部分＝OpenBMI 额区 Fp1/Fp2/AF7/AF8（`z_std ≥ 3.5` 的 4 处三档都标）与 `n_flat` 三档全 0；`bci2a × contract` 的 `n_corr_outlier` 三档恒 18（饱和、无区分度）。
+> ⑦ **测试口径**：全量 `pytest` **153 项全绿**（基线 66 + N1 26 + N3 37 + N2 24）。
+> ⑧ **已 push**：`d93efdd`（N2 定值 + 判定语义 + 证据重跑）、`9d1f385`（N2 README 补出处链接 + `plan_scope.md` 更新为已执行完毕）；本条与 N1 定值/敏感性随后提交推送。
+> ⑨ **留白待签**：三份证据的拍板人 / 复核人 / 签署人 / 签署日期 / 是否对外引用；N2 四项留空阈值；N1 平坦三项。
+> ⑩ **后续**：`min_cv_kappa` 定值前置（重复 CV / bootstrap 区间用下界 + 用途分档（游戏 vs 轮椅）+ 盲区披露，**不得用测试集反推**）；`max_artifact_window_rate` 改「可用试次比例下限」并先修 ptp 口径失效；`min_windows_per_class` 待 trial 段口径统一；跨会话塌缩需新增「校准集内时间块留出」或「重采复测」类指标。
+> ⑪ **环境坑（新增）**：PowerShell 5.1 会把提交信息里的中文弯引号当作引号解析，导致多行 `git commit -m` 失败（后续参数被当成 pathspec）→ 改用 `git commit -F <消息文件>`。
+
+> **2026-12-30（汇报后改进轮 · N1/N3 并行 + N2 收口，三项已本地提交、未 push）**：
+> ① **范围（用户拍板）**：第一波 **N1 信号质量与伪迹量化 + N3 多脑区消融** 并行，第二波 **N2 校准质量门**；**N4 虚拟轮椅本轮不做**、**N5 深度学习暂缓**、**B0 真机/真人采集不启动**（设备、书面通道参数、知情同意均未到位）。范围文档 `plan_scope.md`（**仍未跟踪**）。
+> ② **三个本地提交（分支 `merge-m4-increments`，均未 push）**：`48f09ed` N3、`3cf33a1` N1、`c4f0380` N2；**测试口径 `pytest` 151 项全绿**（基线 66 + N1 26 + N3 37 + N2 22）。
+> ③ **N1（`scripts/quality_metrics.py` + `docs/evidence/N1_signal_quality_20261230/`）**：四阶段 raw→notch→bandpass→bandpass+CAR，**全程因果 `sosfilt`**（与在线同口径，**不可与 `sosfiltfilt` 脚本混用**）。要点：两数据集 50 Hz 情况不同（2a 峰值比 116 / OpenBMI ≈1.00，**OpenBMI 上不能说"线噪被抑制"**）；**2a 原始伪迹率=0 是数据限幅约 ±100 µV 所致，不是数据干净**；**在线 200 µV 口径与 2a 自带 246 个伪迹标记交集为 0**；8–30 Hz **绝对功率最终阶段下降**（2a 49.6→11.6、OpenBMI 40.8→22.6 µV²）→ **任何"SNR 提升 X%"均无依据**；陷波 ≠ 线噪消除（2a S05 1test 陷波后仍 0.72、最终 4.52）。坏道阈值为工程默认初值，**未拍板**。
+> ④ **N3（`scripts/multiregion_ablation.py` + `docs/evidence/N3_multiregion_ablation_20261230/`）**：**结论句＝证据不足**（顶叶/枕叶是否带来增益）。OpenBMI S01–S05 三组均值 窗口级 +0.200 / +0.216 / +0.232，**6 个 bootstrap 95% 区间全部跨零**、逐受试方向不一致；完整 8 通道组与 T3 基线**逐位一致**（证明同管线仅换子集）。**2a 无 P3/P4/Oz**，只能做运动区内部子集（`C3/Cz/C4`→`+CP3/CP4` Δ=+0.076，CI 不跨零），**不得外推到顶叶/枕叶**。仍**不能声称"多脑区融合有效"**（本次无分区特征/决策融合）。
+> ⑤ **N2（`scripts/calibration_gate.py` + `calibrate.py` 集成 + `docs/evidence/N2_calibration_gate_20261230/`）**：门指标＝校准集内部 CV Kappa（按 trial 分组 5 折、CSP 折内 fit）/ 预测塌缩 / 类别平衡 / 伪迹率（复用 N1 因果口径）/ 有效样本量；**加载器硬性拒绝任何测试集文件**（E session / session2）。**6 个阈值全部留空 → verdict 一律 `undetermined`**（不擅自判通过或拒绝）；`metadata.json` **只新增 `quality_gate` 字段**，四件套与 `online.yaml` 不变、**不阻止部署**、未改在线链路与 9 字段契约。弱/强对照（仅观察、非阈值建议）：先验弱 2a S02/S05/S06 = −0.04/0.06/0.24、OpenBMI S04 = −0.09；先验强 2a S01/S03/S08/S09 = 0.42/0.71/0.97/0.38。**已知盲区**：OpenBMI S02（跨会话 100/100 单类崩溃）校准集内部 CV Kappa=0.66、塌缩指标正常 → **内部 CV 无法预测跨会话塌缩**，后续需"校准集内时间块留出"或"重采复测"类指标（不得用测试集补）。
+> ⑥ **环境坑（新增）**：python 进程写 `docs/evidence/` 可能报 `PermissionError`（PowerShell 可写）→ 先写 `.deepworks/tmp/` 再 `Copy-Item` 拷入；中文路径经 shell 传参易乱码，脚本内用 `pathlib`/相对路径。
+> ⑦ **留白待签**：N1 坏道阈值与口径是否正式化；N2 六个阈值（`min_cv_kappa` / `max_majority_prediction_share` / `min_minority_class_share` / `max_artifact_window_rate` / `min_trials_per_class` / `min_windows_per_class`）、阈值拍板依据、复核人、签署人、签署日期、是否对外引用——**三份证据目录均留空**。本轮新增数字**仅作内部工程证据**，不对外报准确率。
+> ⑧ **待办**：三项 push（需用户逐次确认）；`plan_scope.md` 是否入库；`docs/calibration_flow.md` 是否补质量门指针（本轮未动）；`calibrate.py` 对 `calibration_gate` 为模块级 import（门评估异常不阻断，但**导入失败会阻断**，如需更强韧性可改防御式导入）；MEMORY 旧章节（"一句话现状"/里程碑表）仍是汇报前口径，本轮未改写。
 
 > **2026-12-13 晚（最终版：PPT v4 21 页 + 10 分钟全员分工 + 录屏）**：
 > ① **最终材料**：`outputs/最终汇报_演示PPT_v4_全员录屏版_20261213.pptx` / 同名 PDF（21 页）；`docs/最终汇报_口播稿_v5_10分钟全员分工版_20261213.md`；`outputs/最终汇报_FAQ_v2_20261213.md`（30 问，双视角，术语逐条解释）；`outputs/明天演示_最终执行清单_20261214.md`；`outputs/运动想象脑电解码_目标实现情况与差距分析_20261214.docx`（目标逐项实现/差距/未来，16 页）。
