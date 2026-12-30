@@ -1,0 +1,87 @@
+{
+  "script": "D:\\校企合作项目\\bci-decoder\\scripts\\quality_metrics.py",
+  "out_dir": "D:\\校企合作项目\\docs\\evidence\\N1_signal_quality_20261230",
+  "datasets": [
+    "bci2a",
+    "openbmi"
+  ],
+  "data_root": "D:\\校企合作项目\\.deepworks\\mne_data",
+  "preprocess_config_source": "D:\\校企合作项目\\bci-decoder\\configs\\default.yaml",
+  "preprocess_config": {
+    "l_freq": 8.0,
+    "h_freq": 30.0,
+    "notch_freq": 50.0,
+    "notch_q": 30.0,
+    "filter_order": 4,
+    "car": true,
+    "artifact_ptp_uv": 200.0
+  },
+  "bad_channel_thresholds": {
+    "flat_abs_floor_uv": 1e-06,
+    "flat_rel": 0.01,
+    "amp_z": 3.0,
+    "corr_z": 3.0,
+    "min_scale": 0.05
+  },
+  "window_seconds": 2.0,
+  "step_seconds": 0.5,
+  "trial_seconds": 4.0,
+  "settle_seconds": 2.0,
+  "stages": [
+    "raw",
+    "notch",
+    "bandpass",
+    "bandpass_car"
+  ],
+  "bands": {
+    "low_0p5_8": [
+      0.5,
+      8.0
+    ],
+    "mi_8_30": [
+      8.0,
+      30.0
+    ],
+    "hf_30_45": [
+      30.0,
+      45.0
+    ],
+    "line_49_51": [
+      49.0,
+      51.0
+    ],
+    "line_48_52": [
+      48.0,
+      52.0
+    ],
+    "vhf_55_nyq": [
+      55.0,
+      125.0
+    ]
+  },
+  "total_band": [
+    0.5,
+    125.0
+  ],
+  "psd_segment_seconds": 4.0,
+  "contract_channels": [
+    "C3",
+    "Cz",
+    "C4",
+    "CP3",
+    "CP4",
+    "P3",
+    "P4",
+    "Oz"
+  ],
+  "python": "3.14.7",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "n_summary_rows": 224,
+  "n_channel_rows": 4744,
+  "n_status_rows": 28,
+  "elapsed_seconds": 292.1,
+  "generated_at": "2026-12-30 20:38:18",
+  "note": "所有数字均为内部工程证据的代理指标（proxy），不是 SNR，不含任何准确率。"
+}

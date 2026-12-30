@@ -1,0 +1,79 @@
+==========================================================================
+[N1] 信号质量与伪迹量化 —— 代理指标（proxy），不是 SNR；不产出任何准确率
+[N1] out_dir = D:\校企合作项目\docs\evidence\N1_signal_quality_20261230
+[N1] 预处理配置来源 = D:\校企合作项目\bci-decoder\configs\default.yaml
+[N1] preprocess = {'l_freq': 8.0, 'h_freq': 30.0, 'notch_freq': 50.0, 'notch_q': 30.0, 'filter_order': 4, 'car': True, 'artifact_ptp_uv': 200.0}
+[N1] 坏道阈值（工程默认初值，待人工拍板） = {'flat_abs_floor_uv': 1e-06, 'flat_rel': 0.01, 'amp_z': 3.0, 'corr_z': 3.0, 'min_scale': 0.05}
+[N1] 滑窗 2.0s / 步长 0.5s（冻结契约）；试次段 4.0s；每段丢弃开头 2.0s 瞬态
+[N1] python=3.14.7 numpy=2.5.3 scipy=1.18.1
+==========================================================================
+[N1] === 数据集 bci2a，受试 [1, 2, 3, 4, 5, 6, 7, 8, 9] ===
+[bci2a] S01 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S01 0train: 完成，用时 7.0s
+[bci2a] S01 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S01 1test: 完成，用时 6.9s
+[bci2a] S02 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S02 0train: 完成，用时 6.8s
+[bci2a] S02 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S02 1test: 完成，用时 7.0s
+[bci2a] S03 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S03 0train: 完成，用时 6.9s
+[bci2a] S03 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.5s
+[bci2a] S03 1test: 完成，用时 7.1s
+[bci2a] S04 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.3s
+[bci2a] S04 0train: 完成，用时 6.8s
+[bci2a] S04 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S04 1test: 完成，用时 6.8s
+[bci2a] S05 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S05 0train: 完成，用时 6.9s
+[bci2a] S05 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S05 1test: 完成，用时 7.0s
+[bci2a] S06 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S06 0train: 完成，用时 6.9s
+[bci2a] S06 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S06 1test: 完成，用时 6.9s
+[bci2a] S07 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S07 0train: 完成，用时 7.0s
+[bci2a] S07 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S07 1test: 完成，用时 6.9s
+[bci2a] S08 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S08 0train: 完成，用时 6.9s
+[bci2a] S08 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S08 1test: 完成，用时 6.8s
+[bci2a] S09 0train: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S09 0train: 完成，用时 6.8s
+[bci2a] S09 1test: 6 段, 通道 22, 契约命中 5/8, 试次 288, 加载 0.4s
+[bci2a] S09 1test: 完成，用时 7.1s
+[N1] === 数据集 openbmi，受试 [1, 2, 3, 4, 5] ===
+[openbmi] S01 session1: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.4s
+[openbmi] S01 session1: 完成，用时 16.7s
+[openbmi] S01 session2: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.6s
+[openbmi] S01 session2: 完成，用时 17.8s
+[openbmi] S02 session1: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.1s
+[openbmi] S02 session1: 完成，用时 16.7s
+[openbmi] S02 session2: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.0s
+[openbmi] S02 session2: 完成，用时 16.0s
+[openbmi] S03 session1: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.0s
+[openbmi] S03 session1: 完成，用时 15.8s
+[openbmi] S03 session2: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.1s
+[openbmi] S03 session2: 完成，用时 16.0s
+[openbmi] S04 session1: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.0s
+[openbmi] S04 session1: 完成，用时 16.0s
+[openbmi] S04 session2: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.1s
+[openbmi] S04 session2: 完成，用时 16.0s
+[openbmi] S05 session1: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.2s
+[openbmi] S05 session1: 完成，用时 16.7s
+[openbmi] S05 session2: 1 段, 通道 62, 契约命中 8/8, 试次 100, 加载 5.2s
+[openbmi] S05 session2: 完成，用时 17.1s
+[fig] 写入 D:\校企合作项目\docs\evidence\N1_signal_quality_20261230\fig_stage_power_artifact_all.png
+[fig] 写入 D:\校企合作项目\docs\evidence\N1_signal_quality_20261230\fig_stage_trial_badchannel_all.png
+[fig] 写入 D:\校企合作项目\docs\evidence\N1_signal_quality_20261230\fig_stage_power_artifact_contract.png
+[fig] 写入 D:\校企合作项目\docs\evidence\N1_signal_quality_20261230\fig_stage_trial_badchannel_contract.png
+--------------------------------------------------------------------------
+[N1] 写出：quality_per_subject_stage.csv（224 行）
+[N1] 写出：quality_per_channel.csv（4744 行）
+[N1] 写出：quality_data_status.csv（28 行）
+[N1] 写出：quality_stage_delta.csv（56 行）
+[N1] 写出：quality_summary.csv（16 行）
+[N1] 写出：run_manifest.json
+[N1] 总用时 292.1s
