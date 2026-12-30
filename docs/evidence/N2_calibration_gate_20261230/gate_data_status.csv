@@ -1,0 +1,15 @@
+﻿dataset,subject,status,path,note
+bci2a,S01,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A01T.mat,channels=5/8 trials=40
+bci2a,S02,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A02T.mat,channels=5/8 trials=40
+bci2a,S03,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A03T.mat,channels=5/8 trials=40
+bci2a,S04,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A04T.mat,channels=5/8 trials=40
+bci2a,S05,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A05T.mat,channels=5/8 trials=40
+bci2a,S06,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A06T.mat,channels=5/8 trials=40
+bci2a,S07,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A07T.mat,channels=5/8 trials=40
+bci2a,S08,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A08T.mat,channels=5/8 trials=40
+bci2a,S09,ok,D:\校企合作项目\.deepworks\mne_data\MNE-bnci-data\~bci\database\001-2014\A09T.mat,channels=5/8 trials=40
+openbmi,S01,ok,D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542\session1\s1\sess01_subj01_EEG_MI.mat,channels=8/8 trials=40
+openbmi,S02,ok,D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542\session1\s2\sess01_subj02_EEG_MI.mat,channels=8/8 trials=40
+openbmi,S03,ok,D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542\session1\s3\sess01_subj03_EEG_MI.mat,channels=8/8 trials=40
+openbmi,S04,ok,D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542\session1\s4\sess01_subj04_EEG_MI.mat,channels=8/8 trials=40
+openbmi,S05,ok,D:\校企合作项目\.deepworks\mne_data\MNE-lee2019-mi-data\gigadb-datasets\live\pub\10.5524\100001_101000\100542\session1\s5\sess01_subj05_EEG_MI.mat,channels=8/8 trials=40

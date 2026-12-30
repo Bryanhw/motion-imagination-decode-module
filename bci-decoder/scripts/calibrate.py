@@ -13,12 +13,15 @@
 产出：
     artifacts/users/<subject_id>/classifier.joblib    # LDA
     artifacts/users/<subject_id>/csp.joblib           # CSP 空间滤波（kind=csp 时）
-    artifacts/users/<subject_id>/online.yaml          # 可直接被 cli run 加载
+    artifacts/users/<subject_id>/online.yaml          # 可直接被 cli run 加载（内容不受质量门影响）
     artifacts/users/<subject_id>/metadata.json        # 来源/规模记录（不含准确率）
+                                                       # + 新增字段 quality_gate（N2 校准质量门结果）
 
 红线遵守：
 - mock/synth 数据只用于工程自检，不对外报告准确率（本脚本只打印 CV 参考值并提示）。
 - 通道顺序即语义：真实数据通道顺序必须与来源配置一致，脚本不重排。
+- 质量门（N2）阈值本轮不拍板：verdict 为 undetermined（待定），不阻止产物生成；
+  门指标只用校准数据本身（内部交叉验证），不使用任何测试集。
 """
 
 from __future__ import annotations
@@ -38,6 +41,7 @@ from bci_decoder.config import Config  # noqa: E402
 from bci_decoder.pipeline.classifier import LDAClassifier  # noqa: E402
 from bci_decoder.pipeline.features import CSPExtractor  # noqa: E402
 import bootstrap_demo  # noqa: E402
+import calibration_gate  # noqa: E402  （N2 校准质量门；只读复用，不改动在线链路）
 
 
 DEFAULT_USERS_ROOT = os.path.join("artifacts", "users")
@@ -130,6 +134,37 @@ def _write_user_config(cfg: Config, clf_path: str, csp_path: str, out_path: str)
     c.save(out_path)
 
 
+def _run_quality_gate(trials, labels, cfg: Config, source: str) -> dict:
+    """跑 N2 校准质量门（N2 · scripts/calibration_gate.py）并打印人读摘要。
+
+    约定：
+    - 阈值本轮不拍板（GateThresholds 全为 None）→ verdict 必须是 undetermined；
+    - 任何评估异常都**不阻断**四件套产出，只在 metadata 里如实记录失败原因；
+    - 门指标只用本次校准数据本身（内部交叉验证），不使用任何测试集。
+    """
+    try:
+        result = calibration_gate.evaluate_gate(trials, labels, cfg, None, data_source=source)
+    except Exception as exc:  # 门失败 ≠ 校准失败：不阻断产物，但如实记录
+        print(f"[calibrate] [告警] 质量门评估失败（{type(exc).__name__}: {exc}），不阻断产物生成")
+        return {
+            "gate": calibration_gate.GATE_NAME,
+            "gate_version": calibration_gate.GATE_VERSION,
+            "verdict": calibration_gate.VERDICT_UNDETERMINED,
+            "verdict_reason": f"质量门评估失败：{type(exc).__name__}: {exc}",
+            "thresholds": calibration_gate.GateThresholds().as_dict(),
+            "thresholds_all_set": False,
+            "metrics": None,
+            "checks": [],
+            "flags": ["gate_evaluation_failed"],
+            "notes": ["质量门评估失败，未产出任何门指标；判定待定。"],
+        }
+    print(calibration_gate.format_report(result))
+    if (result["verdict"] == calibration_gate.VERDICT_UNDETERMINED
+            and not result["thresholds_all_set"]):
+        print("[calibrate] 质量门阈值未拍板，判定待定（本次产物照常生成，不阻止部署）")
+    return result
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="校准流程骨架（生成用户专属模型与可运行配置）")
     ap.add_argument("--subject-id", default="demo", help="用户 ID（决定 artifacts/users/<id>/ 目录名）")
@@ -183,7 +218,13 @@ def main() -> int:
     _write_user_config(cfg, res.clf_path, res.csp_path, res.cfg_path)
     print(f"[calibrate] 已生成可运行配置：{res.cfg_path}")
 
-    # 7) 元信息（不含准确率）
+    # 7) 校准质量门（N2）：**只新增 metadata 字段 + 打印摘要**，不改变现有部署行为。
+    #    - 阈值本轮不拍板 → verdict 一律 undetermined（待定），既不判通过也不判拒绝；
+    #    - 是否阻止部署留给后续拍板：本脚本仍然产出四件套，online.yaml 内容不变；
+    #    - 门指标只用本次校准数据本身（内部交叉验证），不触碰任何测试集。
+    quality_gate = _run_quality_gate(trials, labels, cfg, source)
+
+    # 8) 元信息（不含准确率；quality_gate 为新增字段，原有字段保持不变）
     meta = {
         "subject_id": args.subject_id,
         "created_utc": _dt.datetime.now(_dt.timezone.utc).isoformat(),
@@ -197,14 +238,18 @@ def main() -> int:
             "csp": (res.csp_path.replace("\\", "/") if isinstance(extractor, CSPExtractor) else None),
             "online_yaml": res.cfg_path.replace("\\", "/"),
         },
+        "quality_gate": quality_gate,
     }
     with open(res.meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     print(f"[calibrate] 元信息已保存：{res.meta_path}")
+    print(f"[calibrate] 质量门结果已写入 metadata.json 的 quality_gate 字段"
+          f"（verdict={quality_gate.get('verdict')}；原有字段保持不变）")
 
     print("\n下一步（启动在线解码，使用本用户模型）：")
     print(f"    python -m bci_decoder.cli run --config {res.cfg_path}")
     print("若数据来自真实采集：请按 docs/calibration_flow.md §5 走质量门（试玩门属里程碑④）。")
+    print("提示：质量门阈值尚未拍板，本次判定为待定；是否阻止部署由后续拍板决定。")
     return 0
 
 

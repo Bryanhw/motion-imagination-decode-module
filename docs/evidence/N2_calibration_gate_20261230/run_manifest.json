@@ -1,0 +1,34 @@
+{
+  "script": "D:\\校企合作项目\\bci-decoder\\scripts\\calibration_gate.py",
+  "gate_version": "0.1.0",
+  "out_dir": "D:\\校企合作项目\\.deepworks\\tmp\\N2_calibration_gate_20261230",
+  "datasets": [
+    "bci2a",
+    "openbmi"
+  ],
+  "data_root": "D:\\校企合作项目\\.deepworks\\mne_data",
+  "config_source": "D:\\校企合作项目\\bci-decoder\\configs\\default.yaml",
+  "n_per_class": 20,
+  "cv_folds": 5,
+  "random_state": 0,
+  "thresholds": {
+    "min_cv_kappa": null,
+    "max_majority_prediction_share": null,
+    "min_minority_class_share": null,
+    "max_artifact_window_rate": null,
+    "min_trials_per_class": null,
+    "min_windows_per_class": null
+  },
+  "thresholds_note": "本轮不拍板：全部为 null，因此所有 verdict 均为 undetermined",
+  "calibration_only": "只读 2a 的 T session（0train）与 OpenBMI 的 session1；加载器会拒绝任何测试集文件（E session / session2）",
+  "prior_groups_note": "先验弱/强分组仅来自既有内部证据，只用于对照展示，不参与任何判定",
+  "python": "3.14.7",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "sklearn": "1.9.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "n_rows": 14,
+  "elapsed_seconds": 20.5,
+  "generated_at": "2026-12-30 20:55:33",
+  "note": "门指标为内部工程证据的代理指标；不含任何准确率数字；阈值未拍板 → 判定待定。"
+}
