@@ -20,7 +20,8 @@
 红线遵守：
 - mock/synth 数据只用于工程自检，不对外报告准确率（本脚本只打印 CV 参考值并提示）。
 - 通道顺序即语义：真实数据通道顺序必须与来源配置一致，脚本不重排。
-- 质量门（N2）阈值本轮不拍板：verdict 为 undetermined（待定），不阻止产物生成；
+- 质量门（N2）2 项阈值已定值、4 项留空：判定「可拒不可放」（已设阈值检查失败即 fail，
+  否则 undetermined，永不 pass）；不阻止产物生成；
   门指标只用校准数据本身（内部交叉验证），不使用任何测试集。
 """
 
@@ -138,10 +139,12 @@ def _run_quality_gate(trials, labels, cfg: Config, source: str) -> dict:
     """跑 N2 校准质量门（N2 · scripts/calibration_gate.py）并打印人读摘要。
 
     约定：
-    - 阈值本轮不拍板（GateThresholds 全为 None）→ verdict 必须是 undetermined；
+    - 阈值 2 项已定值（min_trials_per_class=20、max_majority_prediction_share=1.0 严格小于）、
+      4 项留空 → 判定「可拒不可放」：已设阈值检查失败即 fail，否则 undetermined，永不 pass；
     - 任何评估异常都**不阻断**四件套产出，只在 metadata 里如实记录失败原因；
     - 门指标只用本次校准数据本身（内部交叉验证），不使用任何测试集。
     """
+    default_thr = calibration_gate.GateThresholds()
     try:
         result = calibration_gate.evaluate_gate(trials, labels, cfg, None, data_source=source)
     except Exception as exc:  # 门失败 ≠ 校准失败：不阻断产物，但如实记录
@@ -151,17 +154,20 @@ def _run_quality_gate(trials, labels, cfg: Config, source: str) -> dict:
             "gate_version": calibration_gate.GATE_VERSION,
             "verdict": calibration_gate.VERDICT_UNDETERMINED,
             "verdict_reason": f"质量门评估失败：{type(exc).__name__}: {exc}",
-            "thresholds": calibration_gate.GateThresholds().as_dict(),
-            "thresholds_all_set": False,
+            "thresholds": default_thr.as_dict(),
+            "thresholds_all_set": bool(default_thr.all_set()),
             "metrics": None,
             "checks": [],
             "flags": ["gate_evaluation_failed"],
-            "notes": ["质量门评估失败，未产出任何门指标；判定待定。"],
+            "notes": ["质量门评估失败，未产出任何门指标；判定待定（无指标可判，不得判 fail 或 pass）。"],
         }
     print(calibration_gate.format_report(result))
-    if (result["verdict"] == calibration_gate.VERDICT_UNDETERMINED
-            and not result["thresholds_all_set"]):
-        print("[calibrate] 质量门阈值未拍板，判定待定（本次产物照常生成，不阻止部署）")
+    if result["verdict"] == calibration_gate.VERDICT_FAIL:
+        print("[calibrate] 质量门判定 fail：已设阈值的检查未通过"
+              "（本次产物照常生成，不阻止部署；是否阻止部署待拍板）")
+    elif not result["thresholds_all_set"]:
+        print("[calibrate] 部分质量门阈值未设定，本门当前只拒不放"
+              "（本次产物照常生成，不阻止部署）")
     return result
 
 
@@ -219,7 +225,8 @@ def main() -> int:
     print(f"[calibrate] 已生成可运行配置：{res.cfg_path}")
 
     # 7) 校准质量门（N2）：**只新增 metadata 字段 + 打印摘要**，不改变现有部署行为。
-    #    - 阈值本轮不拍板 → verdict 一律 undetermined（待定），既不判通过也不判拒绝；
+    #    - 阈值 2 项已定值、4 项留空 → 判定「可拒不可放」（已设阈值检查失败即 fail，
+    #      否则 undetermined，永不 pass）；
     #    - 是否阻止部署留给后续拍板：本脚本仍然产出四件套，online.yaml 内容不变；
     #    - 门指标只用本次校准数据本身（内部交叉验证），不触碰任何测试集。
     quality_gate = _run_quality_gate(trials, labels, cfg, source)
@@ -249,7 +256,7 @@ def main() -> int:
     print("\n下一步（启动在线解码，使用本用户模型）：")
     print(f"    python -m bci_decoder.cli run --config {res.cfg_path}")
     print("若数据来自真实采集：请按 docs/calibration_flow.md §5 走质量门（试玩门属里程碑④）。")
-    print("提示：质量门阈值尚未拍板，本次判定为待定；是否阻止部署由后续拍板决定。")
+    print("提示：质量门 2 项阈值已定值、4 项留空，本门当前只拒不放；是否阻止部署由后续拍板决定。")
     return 0
 
 

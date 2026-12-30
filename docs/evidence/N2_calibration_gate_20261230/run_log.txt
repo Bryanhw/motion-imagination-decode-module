@@ -1,225 +1,225 @@
 ==========================================================================
-[N2] 校准质量门（试玩门）——门指标仅在**校准集**上计算；阈值未拍板 → 判定待定
+[N2] 校准质量门（试玩门）——门指标仅在**校准集**上计算；2 项阈值已定值、4 项留空 → 可拒不可放
 [N2] out_dir = D:\校企合作项目\.deepworks\tmp\N2_calibration_gate_20261230
 [N2] 配置来源 = D:\校企合作项目\bci-decoder\configs\default.yaml
-[N2] 阈值 = {'min_cv_kappa': None, 'max_majority_prediction_share': None, 'min_minority_class_share': None, 'max_artifact_window_rate': None, 'min_trials_per_class': None, 'min_windows_per_class': None}（全部未设定）
+[N2] 阈值 = {'min_cv_kappa': None, 'max_majority_prediction_share': 1.0, 'min_minority_class_share': None, 'max_artifact_window_rate': None, 'min_trials_per_class': 20, 'min_windows_per_class': None}（min_trials_per_class=20、max_majority_prediction_share=1.0 已定值；其余留空）
 [N2] 预处理为在线同款因果 sosfilt（陷波→带通→CAR，trial 间 reset）；与使用 sosfiltfilt 的离线脚本（scripts/t3/*、scripts/m4_calibration.py、scripts/multiregion_ablation.py）口径不可混用。
 [N2] python=3.14.7 numpy=2.5.3 scipy=1.18.1 sklearn=1.9.1
 ==========================================================================
 [N2] === 数据集 bci2a，受试 [1, 2, 3, 4, 5, 6, 7, 8, 9]，每类前 20 个校准 trial ===
-[N2] bci2a S01（先验分组=strong，仅用于对照） 通道 5/8 加载 0.7s
+[N2] bci2a S01（先验分组=strong，仅用于对照） 通道 5/8 加载 1.2s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.420；各折=[+0.050, +0.300, +0.550, +0.500, +0.700]；trial 级投票 Kappa=0.600
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.520；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.420 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.520 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.520 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S02（先验分组=weak，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S02（先验分组=weak，仅用于对照） 通道 5/8 加载 1.0s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=-0.040；各折=[+0.150, -0.250, -0.050, -0.250, +0.200]；trial 级投票 Kappa=-0.100
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.590；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=-0.040 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.590 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.590 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S03（先验分组=strong，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S03（先验分组=strong，仅用于对照） 通道 5/8 加载 1.0s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.710；各折=[+0.850, +0.650, +1.000, +0.750, +0.300]；trial 级投票 Kappa=0.750
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.525；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.710 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.525 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.525 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S04（先验分组=unknown，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S04（先验分组=unknown，仅用于对照） 通道 5/8 加载 0.7s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.460；各折=[+0.450, +0.750, +0.750, +0.100, +0.250]；trial 级投票 Kappa=0.600
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.500；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.460 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.500 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.500 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S05（先验分组=weak，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S05（先验分组=weak，仅用于对照） 通道 5/8 加载 0.8s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.060；各折=[+0.000, +0.050, -0.050, +0.200, +0.100]；trial 级投票 Kappa=0.150
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.520；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.060 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.520 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.520 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S06（先验分组=weak，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S06（先验分组=weak，仅用于对照） 通道 5/8 加载 0.9s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.240；各折=[+0.200, +0.450, -0.050, +0.350, +0.250]；trial 级投票 Kappa=0.250
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.510；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.240 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.510 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.510 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S07（先验分组=unknown，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S07（先验分组=unknown，仅用于对照） 通道 5/8 加载 0.8s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.190；各折=[+0.400, +0.150, +0.050, +0.250, +0.100]；trial 级投票 Kappa=0.250
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.655；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.190 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.655 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.655 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S08（先验分组=strong，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S08（先验分组=strong，仅用于对照） 通道 5/8 加载 0.7s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.970；各折=[+1.000, +1.000, +0.900, +1.000, +0.950]；trial 级投票 Kappa=1.000
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.505；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.970 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.505 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.505 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] bci2a S09（先验分组=strong，仅用于对照） 通道 5/8 加载 0.5s
+[N2] bci2a S09（先验分组=strong，仅用于对照） 通道 5/8 加载 0.9s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.380；各折=[+0.350, +0.350, +0.350, +0.550, +0.300]；trial 级投票 Kappa=0.500
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.540；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.380 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.540 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.540 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
 [N2] === 数据集 openbmi，受试 [1, 2, 3, 4, 5]，每类前 20 个校准 trial ===
-[N2] openbmi S01（先验分组=unknown，仅用于对照） 通道 8/8 加载 3.2s
+[N2] openbmi S01（先验分组=unknown，仅用于对照） 通道 8/8 加载 4.9s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 2/200 = 0.010；试次 1/40 = 0.025
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.440；各折=[+0.350, +0.700, +0.350, +0.450, +0.350]；trial 级投票 Kappa=0.500
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.550；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.440 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.550 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.550 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.010 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] openbmi S02（先验分组=weak，仅用于对照） 通道 8/8 加载 3.0s
+[N2] openbmi S02（先验分组=weak，仅用于对照） 通道 8/8 加载 3.9s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.660；各折=[+0.700, +0.700, +0.800, +0.650, +0.450]；trial 级投票 Kappa=0.850
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.500；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.660 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.500 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.500 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] openbmi S03（先验分组=unknown，仅用于对照） 通道 8/8 加载 3.1s
+[N2] openbmi S03（先验分组=unknown，仅用于对照） 通道 8/8 加载 4.1s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.520；各折=[+0.900, +0.600, +0.750, +0.450, -0.100]；trial 级投票 Kappa=0.600
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.520；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.520 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.520 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.520 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] openbmi S04（先验分组=weak，仅用于对照） 通道 8/8 加载 2.9s
+[N2] openbmi S04（先验分组=weak，仅用于对照） 通道 8/8 加载 4.0s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=-0.090；各折=[-0.400, -0.150, +0.150, -0.050, +0.000]；trial 级投票 Kappa=-0.100
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.505；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=-0.090 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.505 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.505 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
-[N2] openbmi S05（先验分组=unknown，仅用于对照） 通道 8/8 加载 3.0s
+[N2] openbmi S05（先验分组=unknown，仅用于对照） 通道 8/8 加载 4.1s
     [quality-gate] 校准质量门（试玩门）· 判定 = undetermined
-    [quality-gate] 质量门阈值未拍板，判定待定
-    [quality-gate] 判定说明：质量门阈值未拍板（未设定：min_cv_kappa, max_majority_prediction_share, min_minority_class_share, max_artifact_window_rate, min_trials_per_class, min_windows_per_class），判定待定；本轮不擅自用默认值把样本判通过或判拒绝。
+    [quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）
+    [quality-gate] 判定说明：下列阈值未设定，对应检查不参与判定：min_cv_kappa, min_minority_class_share, max_artifact_window_rate, min_windows_per_class；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。
     [quality-gate] 样本：40 trial / 200 窗口（输入 40 trial，过短被跳过 0）
     [quality-gate] 类别平衡：2 类（1=20, 2=20）；最小类占比=0.500；最小类窗口数=100
     [quality-gate] 伪迹率（因果 ptp >= 200.0 µV）：窗口 0/200 = 0.000；试次 0/40 = 0.000
     [quality-gate] 校准集内部 5 折 CV（仅校准数据）：Kappa(窗口级 pooled)=0.470；各折=[+0.700, +0.450, +0.500, +0.250, +0.450]；trial 级投票 Kappa=0.550
     [quality-gate] 预测塌缩：窗口级最多类预测占比=0.515；是否全部预测同一类=False
     [quality-gate]   - cv_kappa: 值=0.470 阈值=未设定 → undetermined
-    [quality-gate]   - prediction_collapse: 值=0.515 阈值=未设定 → undetermined
+    [quality-gate]   - prediction_collapse: 值=0.515 阈值=< 1.0 → pass
     [quality-gate]   - class_balance: 值=0.500 阈值=未设定 → undetermined
     [quality-gate]   - artifact_rate: 值=0.000 阈值=未设定 → undetermined
-    [quality-gate]   - trials_per_class: 值=20.000 阈值=未设定 → undetermined
+    [quality-gate]   - trials_per_class: 值=20.000 阈值=>= 20.0 → pass
     [quality-gate]   - windows_per_class: 值=100.000 阈值=未设定 → undetermined
 --------------------------------------------------------------------------
 [N2] 写出：gate_metrics_per_subject.csv（14 行）
 [N2] 写出：gate_data_status.csv（14 行）
 [N2] 写出：run_manifest.json
-[N2] 总用时 20.5s
+[N2] 总用时 29.8s

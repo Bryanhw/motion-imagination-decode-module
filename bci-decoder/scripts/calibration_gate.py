@@ -8,10 +8,16 @@
 OpenBMI S02 跨会话 100/100 全预测同一类）。本模块提供一个**可复现的校准质量门**：
 产出「指标 + 判定 + 人读报告」，并让弱校准**能够被识别出来**（指标层面）。
 
-**阈值本轮不拍板。** :class:`GateThresholds` 的所有阈值默认为 ``None``；
-只要有阈值未设定，``verdict`` 必须是 ``"undetermined"``（待定），
-**不得**用任何默认值把弱样本判通过、也**不得**把强样本判拒绝。
-判定逻辑本身（阈值齐备后如何比较）已实现并可单测，但本轮不提供任何阈值定值。
+**阈值：2 项已定值、4 项留空；判定为「可拒不可放」。**
+
+* 已定值（依据与取舍见 ``docs/evidence/N2_calibration_gate_20261230/README.md`` §6）：
+  ``min_trials_per_class = 20``；``max_majority_prediction_share = 1.0``（**严格小于**，
+  即「全部预测同一类」才判不通过）。
+* 留空（``None``，对应检查不参与判定）：``min_cv_kappa``、``min_minority_class_share``、
+  ``max_artifact_window_rate``、``min_windows_per_class``。
+* 判定规则：任一**已设阈值**的检查不通过 → ``"fail"``；否则只要还有阈值未设或指标不可得
+  → ``"undetermined"``（待定）；**仅当全部阈值已设且全部检查通过**才可能 ``"pass"``。
+  → 在留空项补齐之前，本门**只能拒绝、不能放行**。
 
 门指标（全部只用**校准数据本身**）
 --------------------------------
@@ -82,7 +88,7 @@ from bci_decoder.pipeline.preprocess import Preprocessor  # noqa: E402
 import quality_metrics as qm  # noqa: E402  （只读复用：因果 ptp 口径的伪迹判定）
 
 GATE_NAME = "calibration_quality_gate"
-GATE_VERSION = "0.1.0"
+GATE_VERSION = "0.2.0"
 
 VERDICT_UNDETERMINED = "undetermined"
 VERDICT_PASS = "pass"
@@ -109,27 +115,28 @@ ARTIFACT_NOTE = (
 # ==========================================================================
 @dataclass
 class GateThresholds:
-    """质量门阈值。**本轮不拍板：全部默认 None（未设定）。**
+    """质量门阈值。**2 项已定值、4 项留空（留空项的检查不参与判定）。**
 
-    语义（阈值齐备后的比较方向，判定逻辑已实现，但本轮不给任何定值）：
+    ================================  ====================  ==========================
+    字段                              通过条件              本轮取值
+    ================================  ====================  ==========================
+    ``min_cv_kappa``                  CV Kappa >= 该值       ``None``（留空）
+    ``max_majority_prediction_share`` 最多类占比 **<** 该值    ``1.0``（只拦完全塌缩）
+    ``min_minority_class_share``      最小类占比 >= 该值     ``None``（留空，冗余）
+    ``max_artifact_window_rate``      脏窗口比例 <= 该值     ``None``（留空）
+    ``min_trials_per_class``          每类 trial 数 >= 该值  ``20``（已定值）
+    ``min_windows_per_class``         每类窗口数 >= 该值     ``None``（留空）
+    ================================  ====================  ==========================
 
-    ================================  ==========================================
-    字段                              通过条件
-    ================================  ==========================================
-    ``min_cv_kappa``                  校准集内部 CV Kappa >= 该值
-    ``max_majority_prediction_share`` CV 预测中最多类占比 <= 该值
-    ``min_minority_class_share``      校准集中最小类 trial 占比 >= 该值
-    ``max_artifact_window_rate``      脏窗口比例 <= 该值
-    ``min_trials_per_class``          每类可用 trial 数 >= 该值
-    ``min_windows_per_class``         每类窗口数 >= 该值
-    ================================  ==========================================
+    定值与留空的取舍理由见证据 README §6。阈值与 ``GATE_VERSION`` 绑定：
+    任何改动都必须同时更新证据目录的阈值记录（依据 / 拍板人 / 日期）。
     """
 
     min_cv_kappa: Optional[float] = None
-    max_majority_prediction_share: Optional[float] = None
+    max_majority_prediction_share: Optional[float] = 1.0
     min_minority_class_share: Optional[float] = None
     max_artifact_window_rate: Optional[float] = None
-    min_trials_per_class: Optional[int] = None
+    min_trials_per_class: Optional[int] = 20
     min_windows_per_class: Optional[int] = None
 
     def as_dict(self) -> Dict[str, Optional[float]]:
@@ -433,7 +440,16 @@ def _check(name: str, metric: str, value, threshold, comparison: str, note: str 
     else:
         v = float(value)
         t = float(threshold)
-        ok = (v >= t) if comparison == ">=" else (v <= t)
+        if comparison == ">=":
+            ok = v >= t
+        elif comparison == "<=":
+            ok = v <= t
+        elif comparison == "<":
+            ok = v < t
+        elif comparison == ">":
+            ok = v > t
+        else:
+            raise ValueError(f"未知比较方向：{comparison}")
         status = STATUS_PASS if ok else STATUS_FAIL
     return {
         "name": name,
@@ -578,8 +594,9 @@ def evaluate_gate(
                thresholds.min_cv_kappa, ">=",
                "校准集内部交叉验证 Kappa（仅校准数据内部划分，未使用任何测试集）"),
         _check("prediction_collapse", "collapse.window_level_majority_prediction_share",
-               majority_share, thresholds.max_majority_prediction_share, "<=",
-               "CV out-of-fold 窗口预测中最多类占比；1.0 = 全部预测同一类"),
+               majority_share, thresholds.max_majority_prediction_share, "<",
+               "CV out-of-fold 窗口预测中最多类占比；**严格小于**阈值——阈值 1.0 表示"
+               "「只有全部预测同一类（完全塌缩）才判不通过」"),
         _check("class_balance", "class_balance.min_class_trial_share",
                min_class_share, thresholds.min_minority_class_share, ">=",
                "校准集中最小类 trial 占比"),
@@ -609,20 +626,23 @@ def evaluate_gate(
         flags.append("some_trials_too_short_for_window")
 
     unset = thresholds.unset_fields()
-    if unset:
-        verdict = VERDICT_UNDETERMINED
-        verdict_reason = (
-            "质量门阈值未拍板（未设定：" + ", ".join(unset) + "），判定待定；"
-            "本轮不擅自用默认值把样本判通过或判拒绝。"
-        )
-    elif any(c["status"] == STATUS_FAIL for c in checks):
+    failed = [c["name"] for c in checks if c["status"] == STATUS_FAIL]
+    pending = [c["name"] for c in checks if c["status"] == STATUS_UNDETERMINED]
+    if failed:
+        # 「可拒不可放」：已设阈值的检查不通过即可判 fail，不必等所有阈值齐备。
         verdict = VERDICT_FAIL
-        failed = [c["name"] for c in checks if c["status"] == STATUS_FAIL]
-        verdict_reason = "阈值齐备，未通过项：" + ", ".join(failed)
-    elif any(c["status"] == STATUS_UNDETERMINED for c in checks):
+        verdict_reason = "已设阈值的检查未通过：" + ", ".join(failed)
+        if unset:
+            verdict_reason += "（另有阈值未设定：" + ", ".join(unset) + "，其检查不参与判定）"
+    elif pending:
         verdict = VERDICT_UNDETERMINED
-        pending = [c["name"] for c in checks if c["status"] == STATUS_UNDETERMINED]
-        verdict_reason = "阈值齐备，但下列指标不可得，无法判定：" + ", ".join(pending)
+        if unset:
+            verdict_reason = (
+                "下列阈值未设定，对应检查不参与判定：" + ", ".join(unset)
+                + "；无已设阈值检查失败，判定待定——本门当前**只拒不放**（不得判 pass）。"
+            )
+        else:
+            verdict_reason = "阈值齐备，但下列指标不可得，无法判定：" + ", ".join(pending)
     else:
         verdict = VERDICT_PASS
         verdict_reason = "阈值齐备且全部检查通过"
@@ -669,7 +689,7 @@ def _fmt_num(v, nd: int = 3) -> str:
 
 
 def format_report(result: Dict[str, object]) -> str:
-    """人读摘要（简体中文）。阈值未拍板时必须明确打印「质量门阈值未拍板，判定待定」。"""
+    """人读摘要（简体中文）。有阈值未设定时必须明确打印「本门当前只拒不放」。"""
     m = result["metrics"]
     bal = m["class_balance"]
     eff = m["effective_sample"]
@@ -679,8 +699,8 @@ def format_report(result: Dict[str, object]) -> str:
 
     lines: List[str] = []
     lines.append(f"[quality-gate] 校准质量门（试玩门）· 判定 = {result['verdict']}")
-    if result["verdict"] == VERDICT_UNDETERMINED and not result["thresholds_all_set"]:
-        lines.append("[quality-gate] 质量门阈值未拍板，判定待定")
+    if not result["thresholds_all_set"]:
+        lines.append("[quality-gate] 部分阈值未设定，本门当前只拒不放（可判 fail，不判 pass）")
     lines.append(f"[quality-gate] 判定说明：{result['verdict_reason']}")
     lines.append(
         f"[quality-gate] 样本：{eff['n_trials_usable']} trial / {eff['n_windows']} 窗口"
@@ -984,7 +1004,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     parser = argparse.ArgumentParser(
-        description="N2 校准质量门：公开数据校准集上的门指标（阈值未拍板 → 判定一律待定）")
+        description="N2 校准质量门：公开数据校准集上的门指标（2 项阈值已定值、4 项留空 → 可拒不可放）")
     parser.add_argument("--datasets", default="bci2a,openbmi", help="逗号分隔：bci2a,openbmi")
     parser.add_argument("--subjects", default="", help="逗号分隔的受试号；留空用各数据集默认")
     parser.add_argument("--n-per-class", type=int, default=20, help="每类取前 N 个校准 trial")
@@ -1016,10 +1036,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         lines.append(str(msg))
 
     log("=" * 74)
-    log("[N2] 校准质量门（试玩门）——门指标仅在**校准集**上计算；阈值未拍板 → 判定待定")
+    log("[N2] 校准质量门（试玩门）——门指标仅在**校准集**上计算；"
+        "2 项阈值已定值、4 项留空 → 可拒不可放")
     log(f"[N2] out_dir = {out_dir}")
     log(f"[N2] 配置来源 = {args.config}")
-    log(f"[N2] 阈值 = {GateThresholds().as_dict()}（全部未设定）")
+    log(f"[N2] 阈值 = {GateThresholds().as_dict()}"
+        f"（min_trials_per_class=20、max_majority_prediction_share=1.0 已定值；其余留空）")
     log(f"[N2] {CALIBER_NOTE}")
     log(f"[N2] python={platform.python_version()} numpy={np.__version__} "
         f"scipy={__import__('scipy').__version__} sklearn={__import__('sklearn').__version__}")
@@ -1099,7 +1121,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "cv_folds": int(args.cv_folds),
         "random_state": int(args.random_state),
         "thresholds": GateThresholds().as_dict(),
-        "thresholds_note": "本轮不拍板：全部为 null，因此所有 verdict 均为 undetermined",
+        "thresholds_note": "2 项已定值（min_trials_per_class=20；max_majority_prediction_share=1.0，"
+                           "严格小于，即只有全部预测同一类才判不通过）；4 项留空"
+                           "（min_cv_kappa / min_minority_class_share / max_artifact_window_rate / "
+                           "min_windows_per_class）→ 可拒不可放：已设阈值检查失败即 fail，"
+                           "否则 undetermined，永不 pass",
         "calibration_only": "只读 2a 的 T session（0train）与 OpenBMI 的 session1；"
                             "加载器会拒绝任何测试集文件（E session / session2）",
         "prior_groups_note": "先验弱/强分组仅来自既有内部证据，只用于对照展示，不参与任何判定",
@@ -1111,7 +1137,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "n_rows": len(rows),
         "elapsed_seconds": round(time.time() - t_all, 1),
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "note": "门指标为内部工程证据的代理指标；不含任何准确率数字；阈值未拍板 → 判定待定。",
+        "note": "门指标为内部工程证据的代理指标；不含任何准确率数字；阈值部分留空 → 本门当前只拒不放。",
     }
     (out_dir / "run_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

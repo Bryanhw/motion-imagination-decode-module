@@ -8,7 +8,8 @@
   * 单类塌缩（两类数据完全相同、无任何可分信息）→ 全部预测同一类；
   * 全部窗口判脏（大幅信号）→ 伪迹率 1.0；
   * 类别严重不平衡 → 计数/占比正确、折数自动下调；
-  * 阈值未设（默认）→ verdict 必须是 undetermined（待定），既不判通过也不判拒绝；
+  * 默认阈值 = 2 项已定值（min_trials_per_class=20、max_majority_prediction_share=1.0 严格小于）
+    + 4 项留空；判定「可拒不可放」：已设阈值检查失败即 fail，否则 undetermined，永不 pass；
   * 阈值齐备时的比较逻辑（**仅验证比较逻辑，不代表任何阈值定值**）；
   * 预处理为在线同款因果 sosfilt（锁死「不得用 filtfilt」）；
   * calibrate.py 集成：metadata 新增 quality_gate 字段、原有字段不变、online.yaml 不变；
@@ -119,18 +120,22 @@ def test_module_has_no_mne_dependency():
     assert gate.GATE_NAME == "calibration_quality_gate"
 
 
-def test_default_thresholds_are_all_unset():
+def test_default_thresholds_two_set_four_unset():
+    """默认阈值：2 项已定值、4 项留空（留空项的检查不参与判定）。"""
     th = gate.GateThresholds()
     assert th.as_dict() == {
         "min_cv_kappa": None,
-        "max_majority_prediction_share": None,
+        "max_majority_prediction_share": 1.0,
         "min_minority_class_share": None,
         "max_artifact_window_rate": None,
-        "min_trials_per_class": None,
+        "min_trials_per_class": 20,
         "min_windows_per_class": None,
     }
     assert th.all_set() is False
-    assert set(th.unset_fields()) == set(th.as_dict().keys())
+    assert set(th.unset_fields()) == {
+        "min_cv_kappa", "min_minority_class_share",
+        "max_artifact_window_rate", "min_windows_per_class",
+    }
 
 
 # ------------------------------------------------------------------ 指标正确性
@@ -275,37 +280,64 @@ def test_effective_sample_counts_windows_per_trial():
 
 
 # ------------------------------------------------------------------ 阈值与判定
-def test_thresholds_unset_verdict_is_undetermined():
-    """阈值未设 → 判定必须是待定，且所有 check 都不能是 pass/fail。"""
-    trials, labels = _separable()
+def test_no_failure_with_unset_thresholds_is_undetermined_never_pass():
+    """样本量达标且无塌缩，但仍有阈值留空 → 必须是待定，**不得判 pass**。"""
+    trials, labels = _separable(n_per_class=20)
     res = gate.evaluate_gate(trials, labels, _cfg(), data_source="synth")
 
     assert res["verdict"] == gate.VERDICT_UNDETERMINED
     assert res["thresholds_all_set"] is False
-    assert all(v is None for v in res["thresholds"].values())
-    assert all(c["status"] == gate.STATUS_UNDETERMINED for c in res["checks"])
-    assert all(c["threshold"] is None for c in res["checks"])
-    assert "阈值未拍板" in res["verdict_reason"]
+    by_name = {c["name"]: c for c in res["checks"]}
+    assert by_name["trials_per_class"]["status"] == gate.STATUS_PASS
+    assert by_name["prediction_collapse"]["status"] == gate.STATUS_PASS
+    for name in ("cv_kappa", "class_balance", "artifact_rate", "windows_per_class"):
+        assert by_name[name]["status"] == gate.STATUS_UNDETERMINED
+        assert by_name[name]["threshold"] is None
+    assert "只拒不放" in res["verdict_reason"]
 
 
-def test_partially_set_thresholds_still_undetermined():
-    """只设一部分阈值也必须是待定：不得用默认值补齐后擅自判定。"""
-    trials, labels = _separable()          # 即使塌缩这种「硬事实」也不自动判拒绝
-    th = gate.GateThresholds(min_cv_kappa=0.2)
-    res = gate.evaluate_gate(trials, labels, _cfg(), th, data_source="synth",
+def test_collapse_is_rejected_even_with_unset_thresholds():
+    """「可拒不可放」：完全塌缩（全部预测同一类）在默认阈值下必须判 fail，
+    不必等其余阈值齐备。"""
+    trials, labels = _separable(n_per_class=20)
+    res = gate.evaluate_gate(trials, labels, _cfg(), data_source="synth",
                              estimator_factory=_AlwaysFirstClass)
 
-    assert res["verdict"] == gate.VERDICT_UNDETERMINED
-    assert res["thresholds_all_set"] is False
+    assert res["verdict"] == gate.VERDICT_FAIL
     by_name = {c["name"]: c for c in res["checks"]}
-    assert by_name["cv_kappa"]["status"] in (gate.STATUS_PASS, gate.STATUS_FAIL)
-    assert by_name["prediction_collapse"]["status"] == gate.STATUS_UNDETERMINED
+    assert by_name["prediction_collapse"]["status"] == gate.STATUS_FAIL
+    assert by_name["prediction_collapse"]["comparison"] == "<"
+    assert by_name["trials_per_class"]["status"] == gate.STATUS_PASS
+    assert "prediction_collapse" in res["verdict_reason"]
+    assert "all_predictions_same_class" in res["flags"]
+
+
+def test_insufficient_trials_per_class_is_rejected():
+    """每类 trial 少于 20 → 判 fail（样本量不足，属已定值检查）。"""
+    trials, labels = _separable(n_per_class=12)
+    res = gate.evaluate_gate(trials, labels, _cfg(), data_source="synth")
+
+    assert res["verdict"] == gate.VERDICT_FAIL
+    by_name = {c["name"]: c for c in res["checks"]}
+    assert by_name["trials_per_class"]["status"] == gate.STATUS_FAIL
+    assert by_name["trials_per_class"]["threshold"] == pytest.approx(20.0)
+    assert "trials_per_class" in res["verdict_reason"]
+
+
+def test_collapse_threshold_is_strict_less_than():
+    """塌缩检查用**严格小于**：占比恰为 1.0（全部同一类）判不通过，0.99 判通过。"""
+    assert gate._check("c", "m", 1.0, 1.0, "<")["status"] == gate.STATUS_FAIL
+    assert gate._check("c", "m", 0.99, 1.0, "<")["status"] == gate.STATUS_PASS
+    assert gate._check("c", "m", 1.0, None, "<")["status"] == gate.STATUS_UNDETERMINED
+    assert gate._check("c", "m", None, 1.0, "<")["status"] == gate.STATUS_UNDETERMINED
+    with pytest.raises(ValueError, match="未知比较方向"):
+        gate._check("c", "m", 1.0, 1.0, "==")
 
 
 def test_comparison_logic_when_all_thresholds_given():
     """**仅验证比较逻辑**：阈值齐备时可分数据 pass、塌缩数据 fail。
 
-    这里的数字只是单测夹具，**不是**任何阈值定值（本轮不拍板）。
+    这里的数字只是单测夹具，**不是**任何阈值定值。
     """
     trials, labels = _separable()
     th = gate.GateThresholds(
@@ -459,12 +491,16 @@ def test_calibrate_metadata_has_quality_gate_and_keeps_original_fields(tmp_path,
     assert meta["config"] == cfg_path
     assert set(meta["files"].keys()) == {"classifier", "csp", "online_yaml"}
 
-    # 新增字段：质量门结果，且阈值未拍板 → 待定
+    # 新增字段：质量门结果。本例 --n-per-class 6 < 20 → 已设阈值检查失败 → fail
     qg = meta["quality_gate"]
     assert qg["gate"] == gate.GATE_NAME
-    assert qg["verdict"] == gate.VERDICT_UNDETERMINED
+    assert qg["verdict"] == gate.VERDICT_FAIL
     assert qg["thresholds_all_set"] is False
-    assert all(v is None for v in qg["thresholds"].values())
+    assert qg["thresholds"]["min_trials_per_class"] == 20
+    assert qg["thresholds"]["max_majority_prediction_share"] == 1.0
+    for k in ("min_cv_kappa", "min_minority_class_share",
+              "max_artifact_window_rate", "min_windows_per_class"):
+        assert qg["thresholds"][k] is None
     assert qg["metrics"]["cv"]["available"] is True
     assert any("synth" in n for n in qg["notes"])
 
